@@ -1,0 +1,26 @@
+# ChromaLite ISO
+
+archiso-Profil fuer die ChromaLite-Live-ISO. Stand: M0, also eine ISO, die in
+eine Hyprland-Livesession bootet. Installer (Calamares) und eigene Pakete
+folgen in M1/M2.
+
+Aufbau und Hintergruende stehen in `docs/`:
+
+- `docs/01-archiso.md` — was archiso macht und wie das Profil aufgebaut ist
+- `docs/02-live-session.md` — Autologin, skel, uwsm und Hyprland-Start
+- `docs/03-paketliste.md` — wie `packages.x86_64` entsteht
+- `docs/04-bauen-und-testen.md` — Abhaengigkeiten, Build, QEMU-Test
+
+Bauen:
+
+```sh
+tools/build-iso.sh
+sudo run_archiso -i out/chromalite-*.iso
+```
+
+Die Dotfiles werden beim Build aus dem Schwester-Checkout
+`../chromalite-public` kopiert. Liegt er woanders:
+
+```sh
+CHROMALITE_SRC=<Pfad-zum-Chromalite-Checkout|string> tools/build-iso.sh
+```

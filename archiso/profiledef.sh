@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
+
+iso_name="chromalite"
+iso_label="CHROMALITE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_publisher="ChromaLite <https://chromalite.local>"
+iso_application="ChromaLite Live"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+install_dir="arch"
+bootmodes=('bios.syslinux' 'uefi.grub')
+arch="x86_64"
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+# zstd statt xz: der Dev-Build ist damit rund dreimal so schnell, die ISO
+# wird etwa 20 % groesser. Fuer Releases auf xz umstellen (siehe docs/05).
+airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+  ["/etc/gshadow"]="0:0:400"
+  ["/root"]="0:0:750"
+  ["/etc/polkit-1/rules.d"]="0:0:750"
+  ["/etc/sudoers.d"]="0:0:750"
+  ["/etc/sudoers.d/g_wheel"]="0:0:440"
+)

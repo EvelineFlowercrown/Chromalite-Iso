@@ -1,0 +1,7 @@
+work/
+out/
+
+# generiert von tools/sync-dotfiles.py
+archiso/airootfs/etc/skel/*
+!archiso/airootfs/etc/skel/.gitkeep
+archiso/airootfs/etc/chromalite-release

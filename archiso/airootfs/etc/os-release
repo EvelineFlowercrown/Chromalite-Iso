@@ -1,0 +1,9 @@
+NAME="ChromaLite"
+PRETTY_NAME="ChromaLite Live"
+ID=chromalite
+ID_LIKE=arch cachyos
+BUILD_ID=rolling
+ANSI_COLOR="38;2;255;182;149"
+HOME_URL="https://gitlab.pabler.de/EvelineFlowercrown/chromalite"
+BUG_REPORT_URL="https://gitlab.pabler.de/EvelineFlowercrown/chromalite/-/issues"
+LOGO=chromalite
