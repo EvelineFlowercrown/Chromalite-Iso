@@ -36,19 +36,29 @@ einem Ryzen-Desktop grob 10–30 Minuten, ungemessen).
 
 ```sh
 sudo pacman -S --needed qemu-desktop edk2-ovmf
-sudo run_archiso -i out/chromalite-<Datum|string>.iso
+tools/test-iso.sh
 ```
 
-`run_archiso` gehört zu archiso. Es startet die ISO mit 4 GB RAM, UEFI über
+`tools/test-iso.sh` startet die zuletzt gebaute ISO in QEMU, ohne sudo.
+Das ist wichtig: `run_archiso` selbst braucht keine root-Rechte, und als
+root ist `XDG_RUNTIME_DIR` nicht gesetzt. QEMU bricht dann mit
+`XDG_RUNTIME_DIR not set` ab, weil die Audio-Ausgabe über PipeWire läuft.
+Ohne sudo funktionieren außerdem Fenster und Ton auf deinem Desktop.
+
+`run_archiso` gehört zu archiso. Es startet die ISO mit 3 GB RAM, UEFI über
 OVMF und einem virtuellen Grafikgerät. Für einen BIOS-Test:
 
 ```sh
-sudo run_archiso -b -i out/chromalite-<Datum|string>.iso
+tools/test-iso.sh --bios
 ```
 
 Ohne Hardwarebeschleunigung ist die Hyprland-Session zäh; mit
 `-enable-kvm` (macht `run_archiso` automatisch, wenn `/dev/kvm` da ist)
 läuft es brauchbar.
+
+Die ISO selbst gehört nach dem Build dir, weil `tools/build-iso.sh` am Ende
+`work/` und `out/` zurückgibt. Das Kernel-Log landet im Terminal, aus dem du
+das Skript startest; Strg+C beendet die VM.
 
 ## Wenn der Build abbricht
 

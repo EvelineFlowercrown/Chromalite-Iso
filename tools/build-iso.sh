@@ -48,4 +48,12 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 cd "$REPO"
-exec mkarchiso -v -w work -o out archiso
+mkarchiso -v -w work -o out archiso
+
+# mkarchiso laeuft als root. work/ und out/ sollen danach wieder dem
+# aufrufenden Benutzer gehoeren, sonst laesst sich weder aufraeumen noch die
+# ISO ohne sudo lesen.
+owner="${SUDO_USER:-root}"
+chown -R "$owner:" "$REPO/work" "$REPO/out"
+
+echo "ISO: $(ls -t "$REPO"/out/*.iso | head -1)"

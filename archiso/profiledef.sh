@@ -2,7 +2,9 @@
 # shellcheck disable=SC2034
 
 iso_name="chromalite"
-iso_label="CHROMALITE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+# Joliet erlaubt nur 16 Zeichen; laengere Labels werden abgeschnitten und
+# xorriso warnt. Deshalb zweistelliges Jahr.
+iso_label="CHROMALITE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%y%m)"
 iso_publisher="ChromaLite <https://chromalite.local>"
 iso_application="ChromaLite Live"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
@@ -12,7 +14,7 @@ arch="x86_64"
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 # zstd statt xz: der Dev-Build ist damit rund dreimal so schnell, die ISO
-# wird etwa 20 % groesser. Fuer Releases auf xz umstellen (siehe docs/05).
+# wird etwa 20 % groesser. Fuer Releases auf xz umstellen (siehe docs/04).
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
