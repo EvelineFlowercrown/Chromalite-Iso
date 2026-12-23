@@ -60,6 +60,21 @@ Die ISO selbst gehört nach dem Build dir, weil `tools/build-iso.sh` am Ende
 `work/` und `out/` zurückgibt. Das Kernel-Log landet im Terminal, aus dem du
 das Skript startest; Strg+C beendet die VM.
 
+Solange die VM läuft, kommst du mit `tools/ssh-guest.sh` hinein. `run_archiso`
+hat den Host-Port 60022 auf Port 22 im Gast weitergeleitet; drinnen läuft
+`sshd` mit Schlüsselanmeldung für `liveuser`, der Schlüssel steht in
+`archiso/airootfs/home/liveuser/.ssh/authorized_keys`. Damit liest du Logs vom
+Host aus, statt sie aus dem Fenster abzutippen, zum Beispiel:
+
+```sh
+tools/ssh-guest.sh 'cat "$XDG_RUNTIME_DIR"/hyprland/*/hyprland.log' | tail -50
+```
+
+Voraussetzung ist, dass NetworkManager im Gast eine Adresse bezogen hat;
+QEMU liefert sie über sein User-Netz automatisch. Falls das nicht klappt,
+bleibt die serielle Konsole: Sie hängt am Terminal von `tools/test-iso.sh`,
+und `sudo sh -c 'cat <Datei|string> > /dev/ttyS0'` im Gast schreibt dorthin.
+
 ## Wenn der Build abbricht
 
 Die häufigsten Fälle:

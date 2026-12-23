@@ -47,3 +47,18 @@ Bleibt der Bildschirm schwarz, hilft ein Wechsel auf tty2 (Strg+Alt+F2) und
 dort `journalctl -b -u getty@tty1` oder `journalctl --user -b`. Das
 Bootmenü hat außerdem einen Eintrag mit `systemd.unit=multi-user.target`,
 der ohne Compositor in eine Root-Shell bootet.
+
+Am bequemsten geht es über SSH vom Host aus. Das Live-System startet `sshd`
+und erlaubt `liveuser` die Anmeldung nur per Schlüssel. QEMU hat den
+Host-Port 60022 an Port 22 im Gast weitergeleitet, also:
+
+```sh
+tools/ssh-guest.sh
+```
+
+Von dort liest du mit `cat "$XDG_RUNTIME_DIR"/hyprland/*/hyprland.log` das
+Hyprland-Log, ohne etwas abschreiben zu müssen. Klappt SSH nicht, weil
+Netzwerk oder sshd nicht laufen, gibt es die serielle Konsole als
+Rückfallebene: Sie hängt am Terminal von `tools/test-iso.sh`, im Gast ist das
+`/dev/ttyS0`. Ein `sudo sh -c 'cat <Datei|string> > /dev/ttyS0'` schreibt
+jede Datei dorthin.
