@@ -14,7 +14,7 @@ if not frames:
 ims = [Image.open(p).convert("RGBA") for p in frames]
 
 # Frame mit der groessten Alpha-Abdeckung als statisches Logo
-best = max(ims, key=lambda im: sum(1 for a in im.getchannel("A").getdata() if a > 16))
+best = max(ims, key=lambda im: sum(1 for a in im.getchannel("A").tobytes() if a > 16))
 
 def fit_height(im, h):
     w = round(im.width * h / im.height)
@@ -30,5 +30,5 @@ icon_canvas.save(OUT / "icon.png")
 # Animiertes GIF: alle 281 Frames, Hoehe 128, 66 ms pro Frame, Endlosschleife
 gif_frames = [fit_height(im, 128) for im in ims]
 gif_frames[0].save(OUT / "logo-anim.gif", save_all=True, append_images=gif_frames[1:],
-                   duration=66, loop=0, disposal=2, transparency=0, optimize=True)
+                   duration=66, loop=0, disposal=2)
 print(f"Frames: {len(ims)}, Logo {logo.size}, GIF {gif_frames[0].size}")
