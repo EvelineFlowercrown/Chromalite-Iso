@@ -48,6 +48,12 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 cd "$REPO"
+
+# mkarchiso legt in work/ Marker-Dateien an (base._make_packages usw.) und
+# ueberspringt jeden Schritt, dessen Marker schon da ist. Ein zweiter Build
+# mit demselben work/-Verzeichnis wuerde deshalb nichts tun und die alte ISO
+# unveraendert stehen lassen. Deshalb vor jedem Build leeren.
+rm -rf -- "$REPO/work"
 mkarchiso -v -w work -o out archiso
 
 # mkarchiso laeuft als root. work/ und out/ sollen danach wieder dem

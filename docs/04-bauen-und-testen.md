@@ -28,7 +28,11 @@ out archiso`. Beim zweiten Lauf ohne Synchronisation:
 tools/build-iso.sh --no-sync
 ```
 
-`work/` und `out/` sind Zwischenstand und Ergebnis. Erwartbar sind mehrere
+`work/` und `out/` sind Zwischenstand und Ergebnis. `build-iso.sh` löscht
+`work/` vor jedem Lauf: mkarchiso setzt dort Marker-Dateien wie
+`base._make_packages` und überspringt Schritte, die schon einen Marker haben.
+Ein zweiter Build mit demselben `work/` würde deshalb sofort fertig melden
+und die alte ISO stehen lassen. Erwartbar sind mehrere
 GB Download beim ersten Lauf; die Dauer hängt von Leitung und CPU ab (auf
 einem Ryzen-Desktop grob 10–30 Minuten, ungemessen).
 
