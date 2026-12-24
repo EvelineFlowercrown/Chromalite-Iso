@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
+# Startet Calamares mit der ChromaLite-Konfiguration. pkexec leert die
+# Umgebung; Wayland-/DBus-/Locale-Variablen muessen deshalb ausdruecklich
+# ueber `env` mitgegeben werden, sonst kann die Qt-App den Display nicht
+# oeffnen. Ausserdem wird ein eventuell von liveuser hinterlassenes
+# /tmp/cachyos-install.log entfernt (fs.protected_regular blockiert sonst
+# root beim Oeffnen einer fremden Datei in /tmp).
 set -euo pipefail
 if [ "$(id -u)" -eq 0 ]; then
+  rm -f /tmp/cachyos-install.log
   exec /usr/bin/calamares -c /usr/share/chromalite/calamares "$@"
 fi
-exec pkexec /usr/bin/calamares -c /usr/share/chromalite/calamares "$@"
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+exec pkexec /usr/bin/env \
+  HOME="$HOME" \
+  DISPLAY="${DISPLAY:-}" \
+  WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+  XDG_RUNTIME_DIR="$runtime" \
+  DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime/bus}" \
+  XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}" \
+  XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}" \
+  LANG="${LANG:-en_US.UTF-8}" \
+  /bin/sh -c 'rm -f /tmp/cachyos-install.log; exec /usr/bin/calamares -c /usr/share/chromalite/calamares "$@"' sh "$@"
