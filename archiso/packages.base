@@ -150,6 +150,10 @@ parted
 dosfstools
 e2fsprogs
 btrfs-progs
+os-prober
+ntfs-3g
+exfatprogs
+f2fs-tools
 xfsprogs
 efibootmgr
 grub

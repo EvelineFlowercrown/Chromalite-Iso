@@ -41,8 +41,10 @@ e2fsprogs
 edk2-shell
 efibootmgr
 ethtool
+exfatprogs
 expac
 eza
+f2fs-tools
 fastfetch
 ffmpeg
 firefoxpwa
@@ -96,10 +98,12 @@ neovim
 networkmanager
 noto-fonts
 noto-fonts-emoji
+ntfs-3g
 nvme-cli
 oh-my-zsh-git
 openssh
 openvpn
+os-prober
 pandoc-cli
 papirus-icon-theme
 parted
