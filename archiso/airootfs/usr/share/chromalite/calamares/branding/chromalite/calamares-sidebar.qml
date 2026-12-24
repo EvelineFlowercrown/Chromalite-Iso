@@ -23,14 +23,14 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 10
 
-            Image {
+            AnimatedImage {
                 id: logo
-                Layout.preferredWidth: 34
-                Layout.preferredHeight: 34
-                source: "file:/" + Branding.imagePath(Branding.ProductLogo)
-                sourceSize.width: 34
-                sourceSize.height: 34
+                Layout.preferredHeight: 64
+                Layout.preferredWidth: 37
+                source: Qt.resolvedUrl("logo-anim.gif")
                 fillMode: Image.PreserveAspectFit
+                playing: true
+                cache: false
             }
             Text {
                 Layout.fillWidth: true
