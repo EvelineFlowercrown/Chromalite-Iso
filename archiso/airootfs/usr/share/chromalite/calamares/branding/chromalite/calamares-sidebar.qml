@@ -36,7 +36,7 @@ Rectangle {
                 Layout.fillWidth: true
                 text: "ChromaLite"
                 color: Branding.styleString(Branding.SidebarText)
-                font.family: "Inter"
+                font.family: "Adwaita Sans"
                 font.pixelSize: 16
                 font.bold: true
                 elide: Text.ElideRight
@@ -48,7 +48,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
-                radius: 10
+                radius: 12
                 color: index === ViewManager.currentStepIndex
                     ? Branding.styleString(Branding.SidebarBackgroundCurrent)
                     : "transparent"
@@ -63,7 +63,7 @@ Rectangle {
                     color: index === ViewManager.currentStepIndex
                         ? Branding.styleString(Branding.SidebarTextCurrent)
                         : Branding.styleString(Branding.SidebarText)
-                    font.family: "Inter"
+                    font.family: "Adwaita Sans"
                     font.pixelSize: index === ViewManager.currentStepIndex ? 12 : 11
                     font.bold: index === ViewManager.currentStepIndex
                 }
@@ -77,7 +77,7 @@ Rectangle {
             text: "Offline-Installation"
             color: Branding.styleString(Branding.SidebarText)
             opacity: 0.55
-            font.family: "Inter"
+            font.family: "Adwaita Sans"
             font.pixelSize: 10
             horizontalAlignment: Text.AlignHCenter
         }

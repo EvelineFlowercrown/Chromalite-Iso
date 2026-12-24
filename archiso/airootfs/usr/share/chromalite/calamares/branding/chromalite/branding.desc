@@ -32,7 +32,7 @@ images:
 slideshow: [ "welcome.png" ]
 
 style:
-    SidebarBackground:        "#1f0f0d"
-    SidebarBackgroundCurrent: "#ffb4aa"
-    SidebarText:              "#e7bdb7"
-    SidebarTextCurrent:       "#690003"
+    SidebarBackground:        "@SURFACE@"
+    SidebarBackgroundCurrent: "@PRIMARY@"
+    SidebarText:              "@ON_SURFACE_VARIANT@"
+    SidebarTextCurrent:       "@ON_PRIMARY@"

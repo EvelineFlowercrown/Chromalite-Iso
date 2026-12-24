@@ -1,17 +1,27 @@
 #!/usr/bin/env bash
-# Startet Calamares mit der ChromaLite-Konfiguration. pkexec leert die
-# Umgebung; Wayland-/DBus-/Locale-Variablen muessen deshalb ausdruecklich
-# ueber `env` mitgegeben werden, sonst kann die Qt-App den Display nicht
-# oeffnen. Ausserdem wird ein eventuell von liveuser hinterlassenes
-# /tmp/cachyos-install.log entfernt (fs.protected_regular blockiert sonst
-# root beim Oeffnen einer fremden Datei in /tmp).
+# Startet Calamares mit der ChromaLite-Konfiguration und einer frisch aus
+# ~/.config/chromashell/Colors.js gerenderten Farbpalette (Matugen).
+# pkexec leert die Umgebung; Wayland-/DBus-/Locale-Variablen muessen deshalb
+# ausdruecklich ueber `env` mitgegeben werden. Ausserdem wird ein eventuell
+# von liveuser hinterlassenes /tmp/cachyos-install.log entfernt
+# (fs.protected_regular blockiert sonst root beim Oeffnen einer fremden Datei).
 set -euo pipefail
+src=/usr/share/chromalite/calamares
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/chromalite-installer.XXXXXX")"
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
+cp -a "$src/." "$tmp/"
+python3 "$tmp/render-theme.py" "$tmp/branding/chromalite" "$HOME/.config/chromashell/Colors.js" || true
+chmod -R a+rX "$tmp"
+
 if [ "$(id -u)" -eq 0 ]; then
   rm -f /tmp/cachyos-install.log
-  exec /usr/bin/calamares -c /usr/share/chromalite/calamares "$@"
+  /usr/bin/calamares -c "$tmp" "$@"
+  exit $?
 fi
-runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-exec pkexec /usr/bin/env \
+
+pkexec /usr/bin/env \
   HOME="$HOME" \
   DISPLAY="${DISPLAY:-}" \
   WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
@@ -20,4 +30,5 @@ exec pkexec /usr/bin/env \
   XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}" \
   XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}" \
   LANG="${LANG:-en_US.UTF-8}" \
-  /bin/sh -c 'rm -f /tmp/cachyos-install.log; exec /usr/bin/calamares -c /usr/share/chromalite/calamares "$@"' sh "$@"
+  CHROMALITE_CALAMARES_CONFIG="$tmp" \
+  /bin/sh -c 'rm -f /tmp/cachyos-install.log; exec /usr/bin/calamares -c "$CHROMALITE_CALAMARES_CONFIG" "$@"' sh "$@"
