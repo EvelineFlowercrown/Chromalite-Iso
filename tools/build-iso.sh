@@ -71,13 +71,18 @@ fi
 # mkarchiso baut in einem temporaeren Root mit eigenem pacman.conf. Das lokale
 # Repo [chromalite] haengt nur dort dran, nicht im Live-System.
 mkdir -p "$REPO/build"
-cp "$REPO/archiso/pacman.conf" "$REPO/build/pacman.conf"
-cat >> "$REPO/build/pacman.conf" <<PACMAN
-
+# [chromalite] zuerst: pacman bevorzugt das erste Repo, in dem ein Paket
+# vorkommt. So gewinnt der lokale KPMcore-Pin (26.12.0-2, Inhalt 26.11.80)
+# gegen kpmcore 26.12.0 aus den CachyOS-Repos.
+{
+	cat <<PACMAN
 [chromalite]
 SigLevel = Optional TrustAll
 Server = file://$REPO/repo
+
 PACMAN
+	cat "$REPO/archiso/pacman.conf"
+} > "$REPO/build/pacman.conf"
 
 exec sudo env CHROMALITE_ROOT_STEP=1 "$REPO/tools/build-iso.sh" --no-sync --no-repo
 fi
