@@ -4,6 +4,7 @@ adw-gtk-theme
 alsa-utils
 arch-install-scripts
 archlinux-keyring
+awesome-terminal-fonts
 awww
 base
 bash
@@ -42,6 +43,7 @@ expac
 eza
 fastfetch
 ffmpeg
+firefoxpwa
 flatpak
 fontconfig
 fzf
@@ -92,12 +94,14 @@ networkmanager
 noto-fonts
 noto-fonts-emoji
 nvme-cli
+oh-my-zsh-git
 openssh
 openvpn
 papirus-icon-theme
 parted
 pavucontrol
 pciutils
+pinta
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -109,6 +113,7 @@ powerline-fonts
 psmisc
 python
 python-mutagen
+python-pywalfox
 qt6-wayland
 qt6ct
 ripgrep

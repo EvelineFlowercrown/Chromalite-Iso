@@ -32,11 +32,7 @@ BLOCKLIST = {
     "pandoc-cli",
     "typst",
     "python-pip",
-    # AUR-Pakete (noch nicht in [chromalite])
-    "oh-my-zsh-git",
-    "awesome-terminal-fonts",
-    "pinta",
-    "firefoxpwa",
+    # Nur in AUR; liegt als eigenes Paket in [chromalite] (packages/python-pywalfox)
     "python-pywalfox",
     "nvim",  # AUR-Wrapper; das echte Paket heisst neovim
     # Live-System startet ohne Display-Manager

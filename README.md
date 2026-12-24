@@ -18,6 +18,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/10-startfarben-und-xdg-ordner.md` — Startfarben und Ordnerdateien im Skel
 - `docs/11-gsettings-und-cursor.md` — GSettings-Systemdatenbank und Cursor-Paket
 - `docs/12-chromaupdater.md` — chromaupdater als Systempaket
+- `docs/13-aur-und-schwer-paketierbares.md` — AUR-Pakete, Repos und python-pywalfox
 
 Bauen:
 
