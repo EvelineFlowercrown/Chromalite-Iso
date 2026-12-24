@@ -33,6 +33,29 @@ Konfliktdialoge. Stattdessen füllt `tools/sync-dotfiles.py` das Verzeichnis
 Damit ist die Konfiguration eine Kopie, keine Verlinkung. Änderungen im
 Live-System überleben den Neustart nicht, was für eine Live-ISO richtig ist.
 
+## Meldungen im Hyprland-Log
+
+Im Log stehen beim Start ein paar `ERR`-Zeilen aus aquamarine
+(`Wayland backend cannot start`, `eglInitialize ... EGL_NOT_INITIALIZED`).
+Die sind harmlos: Hyprland versucht in einer Wayland-Sitzung zuerst den
+Wayland-Backend (für verschachtelte Compositor-Sitzungen), scheitert ohne
+laufenden Compositor und fällt auf DRM zurück. In QEMU ist das `virtio_gpu`
+mit Software-Rendering (llvmpipe). Dieselben Zeilen stehen auch im Log des
+CachyOS-Hosts mit derselben Hyprland-Version.
+
+## Fehlgeschlagene Autostart-Unit in M0
+
+`systemctl --user --failed` zeigt in M0
+`app-chromashell\x2ddoctor@autostart.service`. Der Grund ist doppelt: Die
+Vorlage `~/.config/autostart/chromashell-doctor.desktop` aus
+chromalite-public schreibt `Exec=sh -c "exec $HOME/..."`, und der
+systemd-xdg-autostart-generator setzt `$HOME` nicht ein (er macht daraus
+wörtlich `/home/liveuser/$HOME/.local/bin/...`). Außerdem gibt es die
+Chromashell-Binaries erst in M1. Das Overlay
+`archiso/skel-overlay/.config/autostart/chromashell-doctor.desktop` setzt
+deshalb `Hidden=true` und schaltet die Vorlage ab. In M1 fällt das Overlay
+weg und die Vorlage muss `Exec=` ohne Shell-Variable nutzen.
+
 ## Was in M0 fehlt
 
 Die Bar, das Startmenü und die Panels sind Chromashell-Programme. Sie liegen
@@ -56,7 +79,7 @@ Host-Port 60022 an Port 22 im Gast weitergeleitet, also:
 tools/ssh-guest.sh
 ```
 
-Von dort liest du mit `cat "$XDG_RUNTIME_DIR"/hyprland/*/hyprland.log` das
+Von dort liest du mit `cat "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log` das
 Hyprland-Log, ohne etwas abschreiben zu müssen. Klappt SSH nicht, weil
 Netzwerk oder sshd nicht laufen, gibt es die serielle Konsole als
 Rückfallebene: Sie hängt am Terminal von `tools/test-iso.sh`, im Gast ist das
