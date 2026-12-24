@@ -97,6 +97,7 @@ nvme-cli
 oh-my-zsh-git
 openssh
 openvpn
+pandoc-cli
 papirus-icon-theme
 parted
 pavucontrol
@@ -130,6 +131,7 @@ syslinux
 tealdeer
 ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols
+typst
 unrar
 unzip
 upower

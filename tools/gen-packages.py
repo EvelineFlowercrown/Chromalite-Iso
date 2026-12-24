@@ -26,11 +26,10 @@ BLOCKLIST = {
     "pkgconf",
     "make",
     "git-lfs",
-    # Dokument-Export aus chroma-md
+    # Marp-Praesentationen aus chroma-md brauchen Node/npm; gewollt ohne npm.
+    # Dokument-Export nach PDF kommt aus pandoc-cli und typst (freigegeben).
     "nodejs",
     "npm",
-    "pandoc-cli",
-    "typst",
     "python-pip",
     # Nur in AUR; liegt als eigenes Paket in [chromalite] (packages/python-pywalfox)
     "python-pywalfox",
