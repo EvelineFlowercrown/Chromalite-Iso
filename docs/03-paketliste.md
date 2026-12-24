@@ -58,14 +58,14 @@ fast nie.
 ## Eigene Pakete (ab M1)
 
 `chromashell`, `chromashell-hyprbars`, `chromafetch`, `chromacon`,
-`chroma-md`, `chromaupdater-git`, `chromalite-settings` und `python-pywalfox` stehen in
+`chroma-md`, `chromaupdater-git`, `chromalite-settings`, `python-pywalfox` und `chromalite-librewolf-policies` stehen in
 `archiso/packages.base`, kommen aber nicht aus den CachyOS-Repos. Sie werden
 von `tools/build-local-repo.sh` aus `packages/` gebaut und liegen im lokalen
 Repo `repo/` unter dem Namen `[chromalite]`. Details stehen in
 `docs/05-chromashell-als-paket.md`,
 `docs/09-chromafetch-chromacon-chroma-md.md`,
 `docs/11-gsettings-und-cursor.md`, `docs/12-chromaupdater.md` und
-`docs/13-aur-und-schwer-paketierbares.md`.
+`docs/13-aur-und-schwer-paketierbares.md` und `docs/15-librewolf-addons.md`.
 
 `chromalite-settings` zieht `bibata-cursor-theme` als Abhängigkeit aus dem
 CachyOS-Repo; das Paket ist deshalb nicht in `packages.base` eingetragen.

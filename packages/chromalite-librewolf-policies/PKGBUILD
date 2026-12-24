@@ -1,0 +1,27 @@
+# Systemweite Librewolf-Policies fuer ChromaLite: Startseite, Standardsuche
+# und automatisch installierte Erweiterungen. Die Datei unter
+# /etc/librewolf/policies/policies.json ersetzt die distribution/policies.json
+# des Librewolf-Pakets, deshalb wird sie beim Bauen mit den dortigen Defaults
+# (u. a. Datenschutz-Einstellungen und uBlock Origin) zusammengefuehrt.
+pkgname=chromalite-librewolf-policies
+pkgver=1
+pkgrel=1
+pkgdesc="Librewolf-Policies fuer ChromaLite: DuckDuckGo-Start und Addons"
+arch=('any')
+url="https://github.com/EvelineFlowercrown/Chromalite-Iso"
+license=('GPL-3.0-or-later')
+depends=('librewolf')
+makedepends=('python')
+source=('extras.json' 'merge-policy.py')
+sha256sums=('SKIP' 'SKIP')
+
+build() {
+	python "$srcdir/merge-policy.py" \
+		/usr/lib/librewolf/distribution/policies.json \
+		"$srcdir/extras.json" \
+		"$srcdir/policies.json"
+}
+
+package() {
+	install -Dm644 "$srcdir/policies.json" "$pkgdir/etc/librewolf/policies/policies.json"
+}

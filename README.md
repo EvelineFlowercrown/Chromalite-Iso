@@ -20,6 +20,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/12-chromaupdater.md` — chromaupdater als Systempaket
 - `docs/13-aur-und-schwer-paketierbares.md` — AUR-Pakete, Repos und python-pywalfox
 - `docs/14-icons-und-standardbrowser.md` — Papirus-Ordnerfarben und Librewolf als Default
+- `docs/15-librewolf-addons.md` — DuckDuckGo-Start und automatische Addons per Policy
 
 Bauen:
 
