@@ -1,0 +1,84 @@
+# chromashell als Systempaket: Shell, Apps und chromactl unter /usr.
+#
+# Gebaut wird aus zwei Quellen: chromashell (Shell + Apps + chromactl) und
+# amane (Wayland-Bibliothek, die chromashell patcht). Die amane-Patches liegen
+# im chromashell-Repo unter tools/amane-*.patch und werden vor dem Bau
+# angewendet. Fuer lokale Entwicklungsstaende:
+#   CHROMASHELL_SRC=file:///abs/pfad/chromashell-sys CHROMASHELL_REF=feat/system-install
+#   AMANE_SRC=file:///abs/pfad/amane AMANE_REF=main
+pkgname=chromashell
+pkgver=0.1.0.r232.gf66c35c
+pkgrel=1
+pkgdesc="Chromashell: Top-Bar, Launcher und Panels fuer Hyprland (amane-Shell)"
+arch=('x86_64')
+url="https://gitlab.pabler.de/EvelineFlowercrown/chromashell"
+license=('custom')
+depends=('glibc' 'gcc-libs' 'fontconfig' 'freetype2' 'libxkbcommon' 'wayland' 'libpulse' 'playerctl' 'networkmanager' 'bluez-utils' 'wl-clipboard' 'libnotify' 'openssh' 'sshfs' 'openvpn' 'gocryptfs')
+makedepends=('git' 'rust' 'cargo' 'pkgconf' 'make' 'base-devel')
+_chromashell_src="${CHROMASHELL_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chromashell.git}"
+_chromashell_ref="${CHROMASHELL_REF:-main}"
+_amane_src="${AMANE_SRC:-https://github.com/MystiaFin/amane.git}"
+_amane_ref="${AMANE_REF:-e744a6e6ce5bb719f26d51bb50f06b21959048a0}"
+source=("chromashell::git+${_chromashell_src}#branch=${_chromashell_ref}"
+        "amane::git+${_amane_src}#commit=${_amane_ref}")
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+	cd "$srcdir/chromashell"
+	printf '0.1.0.r%s.g%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+	cd "$srcdir/amane"
+	local p
+	for p in "$srcdir/chromashell/tools"/amane-*.patch; do
+		patch -Np1 -i "$p"
+	done
+}
+
+build() {
+	export XDG_CACHE_HOME="$srcdir/.cache"
+	export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+
+	# amane-CLI aus der gepatchten Quelle bauen; sie erzeugt die Shell.
+	cargo build --release --manifest-path "$srcdir/amane/cli/Cargo.toml"
+	AMANE_BIN="$srcdir/amane/target/release/amane"
+
+	cd "$srcdir/chromashell"
+	AMANE_CONFIG="$srcdir/chromashell" "$AMANE_BIN" compile
+
+	# Apps, chromactl und Shell-Code als Release-Binaries. apps/Cargo.toml
+	# bindet die gepatchte amane-Quelle als ../amane ein.
+	ln -sfn "$srcdir/amane" "$srcdir/chromashell/amane"
+	cargo build --release --workspace --manifest-path "$srcdir/chromashell/apps/Cargo.toml"
+}
+
+package() {
+	install -Dm755 "$srcdir/.cache/amane/amane-shell" "$pkgdir/usr/lib/chromashell/amane-shell"
+
+	local bin
+	for bin in \
+		chromactl \
+		chromashell-archive-fuse \
+		chromashell-audio \
+		chromashell-bluetooth \
+		chromashell-time \
+		chromashell-diag \
+		chromashell-display \
+		chromashell-doctor \
+		chromashell-matugen \
+		chromashell-mixer \
+		chromashell-network \
+		chromashell-qr \
+		chromashell-services \
+		chromashell-settings \
+		chromashell-ssh \
+		chromashell-ssh-bridge \
+		chromashell-ssh-session \
+		chromashell-storage \
+		chromashell-taskmanager \
+		chromashell-updater \
+		chromashell-vpn; do
+		install -Dm755 "$srcdir/chromashell/apps/target/release/$bin" "$pkgdir/usr/bin/$bin"
+	done
+}

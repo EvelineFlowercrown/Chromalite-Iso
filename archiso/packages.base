@@ -156,3 +156,5 @@ edk2-shell
 inxi
 python
 lua
+chromashell
+chromashell-hyprbars

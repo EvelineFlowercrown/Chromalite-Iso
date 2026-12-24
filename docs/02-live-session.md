@@ -43,7 +43,7 @@ laufenden Compositor und fällt auf DRM zurück. In QEMU ist das `virtio_gpu`
 mit Software-Rendering (llvmpipe). Dieselben Zeilen stehen auch im Log des
 CachyOS-Hosts mit derselben Hyprland-Version.
 
-## Fehlgeschlagene Autostart-Unit in M0
+## Fehlgeschlagene Autostart-Unit in M0 (behoben in M1)
 
 `systemctl --user --failed` zeigt in M0
 `app-chromashell\x2ddoctor@autostart.service`. Der Grund ist doppelt: Die

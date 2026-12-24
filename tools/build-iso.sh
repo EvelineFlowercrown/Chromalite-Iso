@@ -2,8 +2,9 @@
 # Baut die ChromaLite-Live-ISO.
 #
 # Aufruf (aus dem Repo-Wurzelverzeichnis):
-#   tools/build-iso.sh            # Paketliste + Dotfiles aktualisieren, bauen
-#   tools/build-iso.sh --no-sync  # nur bauen (schneller beim Debuggen)
+#   tools/build-iso.sh            # Pakete, Paketliste + Dotfiles aktualisieren, bauen
+#   tools/build-iso.sh --no-sync  # Pakete bauen, Dotfiles nicht neu syncen
+#   tools/build-iso.sh --no-repo  # lokales Repo nicht neu bauen (repo/ wiederverwenden)
 #
 # mkarchiso braucht root (pacstrap, chroot, mount). Das Skript startet sich
 # selbst per sudo neu, wenn es als normaler Benutzer laeuft.
@@ -12,13 +13,21 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHROMALITE_SRC="${CHROMALITE_SRC:-$REPO/../chromalite-public}"
 SYNC=1
+BUILD_REPO=1
 
 for arg in "$@"; do
 	case "$arg" in
 	--no-sync) SYNC=0 ;;
+	--no-repo) BUILD_REPO=0 ;;
 	*) echo "unbekannte Option: $arg" >&2; exit 2 ;;
 	esac
 done
+
+ROOT_STEP="${CHROMALITE_ROOT_STEP:-0}"
+if [ "$(id -u)" -eq 0 ] && [ "$ROOT_STEP" != 1 ]; then
+	echo "build-iso.sh als normaler Benutzer starten; es holt sich sudo nur fuer mkarchiso." >&2
+	exit 1
+fi
 
 if [ ! -d "$CHROMALITE_SRC/modules" ] && [ "$SYNC" = 1 ]; then
 	echo "chromalite-public nicht gefunden: $CHROMALITE_SRC" >&2
@@ -34,6 +43,7 @@ for tool in mkarchiso mksquashfs xorriso pacstrap grub-mkstandalone mkfs.vfat mm
 	fi
 done
 
+if [ "$ROOT_STEP" != 1 ]; then
 if [ "$SYNC" = 1 ]; then
 	python3 "$REPO/tools/gen-packages.py" --modules "$CHROMALITE_SRC/modules"
 	python3 "$REPO/tools/sync-dotfiles.py" --source "$CHROMALITE_SRC" --clean
@@ -43,8 +53,26 @@ if [ "$SYNC" = 1 ]; then
 	} > "$REPO/archiso/airootfs/etc/chromalite-release"
 fi
 
-if [ "$(id -u)" -ne 0 ]; then
-	exec sudo "$0" --no-sync
+if [ "$BUILD_REPO" = 1 ]; then
+	"$REPO/tools/build-local-repo.sh"
+fi
+[ -f "$REPO/repo/chromalite.db.tar.gz" ] || {
+	echo "repo/chromalite.db.tar.gz fehlt — erst tools/build-local-repo.sh laufen lassen." >&2
+	exit 1
+}
+
+# mkarchiso baut in einem temporaeren Root mit eigenem pacman.conf. Das lokale
+# Repo [chromalite] haengt nur dort dran, nicht im Live-System.
+mkdir -p "$REPO/build"
+cp "$REPO/archiso/pacman.conf" "$REPO/build/pacman.conf"
+cat >> "$REPO/build/pacman.conf" <<PACMAN
+
+[chromalite]
+SigLevel = Optional TrustAll
+Server = file://$REPO/repo
+PACMAN
+
+exec sudo env CHROMALITE_ROOT_STEP=1 "$REPO/tools/build-iso.sh" --no-sync --no-repo
 fi
 
 cd "$REPO"
@@ -54,7 +82,7 @@ cd "$REPO"
 # mit demselben work/-Verzeichnis wuerde deshalb nichts tun und die alte ISO
 # unveraendert stehen lassen. Deshalb vor jedem Build leeren.
 rm -rf -- "$REPO/work"
-mkarchiso -v -w work -o out archiso
+mkarchiso -v -C "$REPO/build/pacman.conf" -w work -o out archiso
 
 # mkarchiso laeuft als root. work/ und out/ sollen danach wieder dem
 # aufrufenden Benutzer gehoeren, sonst laesst sich weder aufraeumen noch die

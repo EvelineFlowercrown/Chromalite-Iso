@@ -5,3 +5,13 @@ out/
 archiso/airootfs/etc/skel/*
 !archiso/airootfs/etc/skel/.gitkeep
 archiso/airootfs/etc/chromalite-release
+repo/
+build/
+packages/*/src/
+packages/*/pkg/
+packages/*/*.pkg.tar.zst
+
+# makepkg-Quellklone
+packages/*/amane
+packages/*/chromashell
+packages/*/hyprland-plugins

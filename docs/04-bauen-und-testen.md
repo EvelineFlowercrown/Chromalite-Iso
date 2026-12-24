@@ -96,3 +96,11 @@ Die häufigsten Fälle:
 Im Live-System hilft bei Startproblemen tty2 (Strg+Alt+F2). Dort steht
 `journalctl -b` bereit; ein `systemctl --user status` zeigt, ob uwsm die
 Usersession aufgebaut hat.
+
+## Pakete und lokales Repo (ab M1)
+
+Ein voller Bau ruft zuerst `tools/build-local-repo.sh` auf und baut die
+chromashell-Pakete aus `packages/` nach `repo/`. Mit `--no-repo` wird dieser
+Schritt uebersprungen und das vorhandene `repo/` verwendet. Mit
+`--no-sync` werden die Dotfiles nicht neu nach `archiso/airootfs/etc/skel`
+kopiert. Fuer lokale Paketquellen siehe `docs/05-chromashell-als-paket.md`.

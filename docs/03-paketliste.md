@@ -54,3 +54,11 @@ done
 Der Befehl fragt die lokal konfigurierten Repos; auf dem Build-Host sind das
 die znver4-Repos. Ein dort vorhandenes Paket kann in v3 fehlen, umgekehrt
 fast nie.
+
+## Eigene Pakete (ab M1)
+
+`chromashell` und `chromashell-hyprbars` stehen in `archiso/packages.base`,
+kommen aber nicht aus den CachyOS-Repos. Sie werden von
+`tools/build-local-repo.sh` aus `packages/` gebaut und liegen im lokalen Repo
+`repo/` unter dem Namen `[chromalite]`. Details stehen in
+`docs/05-chromashell-als-paket.md`.

@@ -1,0 +1,34 @@
+# hyprbars-Plugin fuer Chromashell (Fensterleisten), gegen die Hyprland-Header
+# des Zielsystems gebaut. Das Plugin muss zum laufenden Hyprland passen: nach
+# einem Hyprland-Update neu bauen (spaeter per Pacman-Hook).
+pkgname=chromashell-hyprbars
+_hypr_tag=v0.57.0
+pkgver=0.57.0
+pkgrel=1
+pkgdesc="hyprbars-Plugin mit Chromashell-Patches (Fensterleisten)"
+arch=('x86_64')
+url="https://gitlab.pabler.de/EvelineFlowercrown/chromashell"
+license=('BSD-3-Clause')
+depends=('hyprland')
+makedepends=('git' 'base-devel' 'hyprland')
+_chromashell_src="${CHROMASHELL_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chromashell.git}"
+_chromashell_ref="${CHROMASHELL_REF:-main}"
+source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#tag=${_hypr_tag}"
+        "chromashell::git+${_chromashell_src}#branch=${_chromashell_ref}")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+	local p
+	for p in "$srcdir/chromashell/tools"/hyprbars-*.patch; do
+		patch -Np1 -d "$srcdir/hyprland-plugins" -i "$p"
+	done
+}
+
+build() {
+	make -B -C "$srcdir/hyprland-plugins/hyprbars"
+}
+
+package() {
+	install -Dm755 "$srcdir/hyprland-plugins/hyprbars/hyprbars.so" \
+		"$pkgdir/usr/lib/hyprland/plugins/hyprbars.so"
+}
