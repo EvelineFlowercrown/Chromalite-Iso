@@ -56,6 +56,35 @@ Chromashell-Binaries erst in M1. Das Overlay
 deshalb `Hidden=true` und schaltet die Vorlage ab. In M1 fällt das Overlay
 weg und die Vorlage muss `Exec=` ohne Shell-Variable nutzen.
 
+## Farb-Defaults für Matugen-abhängige Programme
+
+Mehrere Programme lesen Dateien, die normalerweise der Matugen-Post-Hook
+anlegt: `~/.config/mako/mako-colors.conf`, `~/.config/kitty/current-theme.conf`,
+`~/.config/rofi/colors.rasi`, `~/.config/wlogout/colors.css`,
+`~/.config/gtk-{3,4}.0/gtk.css`, die Kvantum-Dateien, das Yazi-Flavor und
+`~/.config/chroma-md/themes/colors.toml`. Im Live-System läuft vor dem ersten
+Login kein Matugen, deshalb fehlen die Dateien und Dienste wie `mako.service`
+brechen mit `Unable to open .../mako-colors.conf` ab.
+
+Die Dateien unter `modules/matugen/.config/matugen/generated/` sind fest
+eingecheckte Startfarben. `archiso/skel-overlay/.config/` legt für jede
+davon die passende relative Verlinkung an, dieselbe, die der Post-Hook
+später setzen würde. Die Verlinkung ist relativ, damit `/etc/skel` nach
+`/home/liveuser` kopiert weiter funktioniert. Ändert sich ein Ziel in
+`matugen/config.toml`, muss der Symlink im Overlay mitgezogen werden.
+
+## Workspace-Regeln in Hyprland 0.57
+
+`workspace_rules.lua` setzt den aktiven Workspace eines Monitors per
+`monitor:set_workspace(selector)` zurück, wenn er außerhalb des zugewiesenen
+Bereichs liegt. Die frühere Schreibweise
+`monitor:set_workspace({ workspace = tostring(starter) })` stammt aus der
+Hyprland-0.56-API; seit 0.57 erwartet die Funktion einen Workspace-Selector
+als String/Number oder ein Workspace-Objekt und meldet sonst
+`expected a workspace object or selector` im Error-Overlay. Die
+Stub-Doku unter `/usr/share/hypr/stubs/hl.meta.lua` beschreibt nur `...`,
+belastbar ist der Blick in `src/config/lua/objects/LuaMonitor.cpp`.
+
 ## Was in M0 fehlt
 
 Die Bar, das Startmenü und die Panels sind Chromashell-Programme. Sie liegen
