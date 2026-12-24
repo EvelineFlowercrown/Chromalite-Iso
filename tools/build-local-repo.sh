@@ -31,7 +31,10 @@ for pkgdir in "$REPO"/packages/*/; do
 		[ "$wanted" = 1 ] || continue
 	fi
 	echo "== baue $name"
-	(cd "$pkgdir" && PKGDEST="$REPO_DIR" makepkg -f -c --noconfirm --noprogressbar)
+	# --nodeps: Laufzeitabhaengigkeiten muessen auf dem Build-Host nicht
+	# installiert sein (z. B. bibata-cursor-theme); sie landen trotzdem als
+	# Abhaengigkeiten im Paket. Fehlende Build-Werkzeuge fallen beim Bau auf.
+	(cd "$pkgdir" && PKGDEST="$REPO_DIR" makepkg -f -c --noconfirm --noprogressbar --nodeps)
 	built=$((built + 1))
 done
 

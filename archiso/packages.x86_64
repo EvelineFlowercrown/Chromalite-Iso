@@ -19,8 +19,13 @@ cachyos-keyring
 cachyos-mirrorlist
 cachyos-settings
 cava
+chroma-md
+chromacon
+chromafetch
+chromalite-settings
 chromashell
 chromashell-hyprbars
+chromaupdater-git
 chwd
 cliphist
 cmatrix

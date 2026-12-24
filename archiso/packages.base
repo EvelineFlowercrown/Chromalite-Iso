@@ -156,5 +156,12 @@ edk2-shell
 inxi
 python
 lua
+
+# --- Eigene ChromaLite-Pakete (lokales Repo [chromalite]) --------------
 chromashell
 chromashell-hyprbars
+chromafetch
+chromacon
+chroma-md
+chromaupdater-git
+chromalite-settings

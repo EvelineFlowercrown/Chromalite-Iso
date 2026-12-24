@@ -10,6 +10,14 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/02-live-session.md` — Autologin, skel, uwsm und Hyprland-Start
 - `docs/03-paketliste.md` — wie `packages.x86_64` entsteht
 - `docs/04-bauen-und-testen.md` — Abhaengigkeiten, Build, QEMU-Test
+- `docs/05-chromashell-als-paket.md` — Chromashell und hyprbars als Systempakete
+- `docs/06-startmenue-freeze.md` — Haenger beim Startmenue und sein Fix
+- `docs/07-standard-wallpaper.md` — Standard-Wallpaper im Skel
+- `docs/08-dateirechte-im-airootfs.md` — warum Skripte 755 brauchen
+- `docs/09-chromafetch-chromacon-chroma-md.md` — die drei Programme als Pakete
+- `docs/10-startfarben-und-xdg-ordner.md` — Startfarben und Ordnerdateien im Skel
+- `docs/11-gsettings-und-cursor.md` — GSettings-Systemdatenbank und Cursor-Paket
+- `docs/12-chromaupdater.md` — chromaupdater als Systempaket
 
 Bauen:
 

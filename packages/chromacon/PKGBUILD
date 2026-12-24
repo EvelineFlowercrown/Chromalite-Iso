@@ -1,0 +1,30 @@
+# chromacon als Systempaket: faerbt die Papirus-Ordner aus den Material-Rollen.
+# Braucht ein installiertes Papirus-Icon-Theme (in der ISO Teil der Basis) und
+# gsettings aus glib2 fuer den Theme-Toggle nach einem Farbwechsel.
+pkgname=chromacon
+pkgver=0.1.0.r4.g857dfdc
+pkgrel=1
+pkgdesc="Colorize Papirus folder icons from Matugen Material roles"
+arch=('x86_64')
+url="https://gitlab.pabler.de/EvelineFlowercrown/chromacon"
+license=('custom')
+depends=('glibc' 'gcc-libs' 'glib2' 'papirus-icon-theme')
+makedepends=('git' 'rust' 'cargo')
+_chromacon_src="${CHROMACON_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chromacon.git}"
+_chromacon_ref="${CHROMACON_REF:-main}"
+source=("chromacon::git+${_chromacon_src}#branch=${_chromacon_ref}")
+sha256sums=('SKIP')
+
+pkgver() {
+	cd "$srcdir/chromacon"
+	printf '0.1.0.r%s.g%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+	cd "$srcdir/chromacon"
+	cargo build --release --locked
+}
+
+package() {
+	install -Dm755 "$srcdir/chromacon/target/release/chromacon" "$pkgdir/usr/bin/chromacon"
+}

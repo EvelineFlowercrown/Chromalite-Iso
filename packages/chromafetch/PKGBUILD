@@ -1,0 +1,30 @@
+# chromafetch als Systempaket: Terminal-System-Fetcher mit ChromaLite-Logo.
+# Die Logo-Quellen (~/.config/chromafetch/logo) und Farben kommen aus den
+# Dotfiles (Modul chromafetch) bzw. den Matugen-Defaults.
+pkgname=chromafetch
+pkgver=0.1.0.r21.g454a9b2
+pkgrel=1
+pkgdesc="ChromaLite system fetcher for the terminal (Kitty graphics logo)"
+arch=('x86_64')
+url="https://gitlab.pabler.de/EvelineFlowercrown/chromafetch"
+license=('custom')
+depends=('glibc' 'gcc-libs' 'hwdata')
+makedepends=('git' 'rust' 'cargo')
+_chromafetch_src="${CHROMAFETCH_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chromafetch.git}"
+_chromafetch_ref="${CHROMAFETCH_REF:-main}"
+source=("chromafetch::git+${_chromafetch_src}#branch=${_chromafetch_ref}")
+sha256sums=('SKIP')
+
+pkgver() {
+	cd "$srcdir/chromafetch"
+	printf '0.1.0.r%s.g%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+	cd "$srcdir/chromafetch"
+	cargo build --release --locked
+}
+
+package() {
+	install -Dm755 "$srcdir/chromafetch/target/release/chromafetch" "$pkgdir/usr/bin/chromafetch"
+}

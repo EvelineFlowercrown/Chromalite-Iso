@@ -1,0 +1,15 @@
+# pack-refs with: peeled fully-peeled sorted 
+549a2d22298e64abc754643b8a01bf7625c5de2b refs/heads/chore/chromaupdater
+3ef1e68d065d4f323e7b17125b049c5e220e69bb refs/heads/dev
+fe66c2cbc6729b16df6b2b691c739edb2ba15ca0 refs/heads/feat/force-update
+0adb2c3c39d934e06aadb8d3f3718540254842f7 refs/heads/feat/seed-state
+10d3e2764216cba78ed17772aabacb2a94fc3b17 refs/heads/main
+89019a5e687b558e9747919ee9959d9b7dd8a330 refs/heads/release/2026-09-18T11-22-15Z
+7e37a67aaecb30ec6ec0177271d8c9dfcdf9b5a8 refs/tags/v1.0.0
+^36d46ce012a12ab75300d9474d56fef2db3da58e
+9f7e2f9f46de298008c6281a5fd57ae93567a1fe refs/tags/v1.1.0
+^7ec84c44e949cffb388db2e4eb5ccf11ee15ad32
+8d732b7a78d5c8977f135689c3257f35890656da refs/tags/v1.1.1
+^6f776bf0c232136fc05a8ee371f974733866a931
+435c481e3d6c5cca187ede80f29d163d1253ca19 refs/tags/v1.2.0
+^6a68a0ba17997dbcd83683623f99333533e8455c

@@ -1,0 +1,41 @@
+# chroma-md als Systempaket: Markdown-Viewer und -Editor fuer Kitty.
+# Export nach PDF/PPTX braucht optionale Werkzeuge (pandoc-cli, typst, Marp
+# ueber nodejs/npm, Chromium); das Basis-Viewer-Binary laeuft ohne sie.
+pkgname=chroma-md
+pkgver=0.1.0.r196.gd8045c0
+pkgrel=1
+pkgdesc="Fast kitty-first Markdown viewer and editor (cat-md rewrite)"
+arch=('x86_64')
+options=('!lto')
+url="https://gitlab.pabler.de/EvelineFlowercrown/chroma-md"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'gcc-libs')
+optdepends=('kitty: images and Mermaid diagrams in the terminal'
+            'pandoc-cli: PDF export'
+            'typst: PDF export'
+            'nodejs: Marp presentation export'
+            'npm: Marp CLI for presentations')
+makedepends=('git' 'rust' 'cargo')
+_chroma_md_src="${CHROMA_MD_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chroma-md.git}"
+_chroma_md_ref="${CHROMA_MD_REF:-main}"
+source=("chroma-md::git+${_chroma_md_src}#branch=${_chroma_md_ref}")
+sha256sums=('SKIP')
+
+pkgver() {
+	cd "$srcdir/chroma-md"
+	printf '0.1.0.r%s.g%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+	cd "$srcdir/chroma-md"
+	# !lto in den Optionen ist noetig: CachyOS' makepkg baut CFLAGS mit
+	# -flto=auto. ring 0.17.14 kompiliert seine Assembly-Objekte ueber cc mit
+	# CFLAGS; die LTO-Objekte kann rustc/ld.lld am Ende nicht aufloesen
+	# (undefined symbol ring_core_0_17_14__*). Ohne LTO linkt es sauber.
+	cargo build --release --locked -p chroma-md-cli --bin chroma-md
+}
+
+package() {
+	install -Dm755 "$srcdir/chroma-md/target/release/chroma-md" "$pkgdir/usr/bin/chroma-md"
+	ln -s chroma-md "$pkgdir/usr/bin/cat-md"
+}

@@ -1,0 +1,27 @@
+# Systemweite GSettings-Defaults der Live-ISO.
+# Die Dotfiles setzen die gleichen Werte im Modul system per gsettings; im
+# Live-System laeuft dieses Modul-Skript aber nicht. dconf liest die
+# kompilierte System-Datenbank zusaetzlich zur Benutzer-Datenbank.
+pkgname=chromalite-settings
+pkgver=1
+pkgrel=1
+pkgdesc="Systemweite GSettings-Defaults fuer ChromaLite (Theme, Icons, Cursor, Terminal)"
+arch=('any')
+url="https://github.com/EvelineFlowercrown/Chromalite-Iso"
+license=('GPL-3.0-or-later')
+depends=('dconf' 'gsettings-desktop-schemas' 'adw-gtk-theme' 'papirus-icon-theme' 'bibata-cursor-theme')
+makedepends=('dconf')
+source=('00-chromalite' 'user')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+	install -Dm644 "$srcdir/user" "$pkgdir/etc/dconf/profile/user"
+	install -d "$pkgdir/etc/dconf/db/local.d"
+	install -m644 "$srcdir/00-chromalite" "$pkgdir/etc/dconf/db/local.d/00-chromalite"
+
+	local tmp
+	tmp="$(mktemp -d)"
+	install -m644 "$srcdir/00-chromalite" "$tmp/00-chromalite"
+	dconf compile "$pkgdir/etc/dconf/db/local" "$tmp"
+	rm -rf "$tmp"
+}
