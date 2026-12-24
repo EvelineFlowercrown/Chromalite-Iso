@@ -21,6 +21,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/13-aur-und-schwer-paketierbares.md` — AUR-Pakete, Repos und python-pywalfox
 - `docs/14-icons-und-standardbrowser.md` — Papirus-Ordnerfarben und Librewolf als Default
 - `docs/15-librewolf-addons.md` — DuckDuckGo-Start und automatische Addons per Policy
+- `docs/16-locale-und-rofi.md` — Locale-Archiv im Livesystem und ALT+Space
 
 Bauen:
 

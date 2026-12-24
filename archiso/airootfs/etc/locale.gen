@@ -1,0 +1,4 @@
+# Von ChromaLite gepflegte Locales fuer das Livesystem.
+# customize_airootfs.sh ruft beim ISO-Build locale-gen auf und erzeugt
+# daraus /usr/lib/locale/locale-archive.
+en_US.UTF-8 UTF-8
