@@ -19,6 +19,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/11-gsettings-und-cursor.md` — GSettings-Systemdatenbank und Cursor-Paket
 - `docs/12-chromaupdater.md` — chromaupdater als Systempaket
 - `docs/13-aur-und-schwer-paketierbares.md` — AUR-Pakete, Repos und python-pywalfox
+- `docs/14-icons-und-standardbrowser.md` — Papirus-Ordnerfarben und Librewolf als Default
 
 Bauen:
 
