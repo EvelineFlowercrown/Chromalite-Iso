@@ -23,4 +23,12 @@ file_permissions=(
   ["/etc/polkit-1/rules.d"]="0:0:750"
   ["/etc/sudoers.d"]="0:0:750"
   ["/etc/sudoers.d/g_wheel"]="0:0:440"
+  # mkarchiso kopiert airootfs mit --no-preserve=mode; alle ausfuehrbaren
+  # Skripte im skel brauchen ihre Rechte ueber file_permissions zurueck.
+  ["/etc/skel/.config/chromalite/scripts/"]="0:0:755"
+  ["/etc/skel/.config/chromashell/"]="0:0:755"
+  ["/etc/skel/.config/matugen/scripts/"]="0:0:755"
+  ["/etc/skel/.config/rofi/scripts/"]="0:0:755"
+  ["/etc/skel/.local/bin/"]="0:0:755"
+  ["/etc/skel/.local/share/nemo/actions/"]="0:0:755"
 )
