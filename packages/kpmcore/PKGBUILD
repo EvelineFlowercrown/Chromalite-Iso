@@ -22,7 +22,7 @@ optdepends=('bcachefs-tools: BCacheFS support'
             'udftools: UDF support'
             'xfsprogs: XFS support')
 source=("kpmcore-26.08.3.pkg.tar.zst::https://archive.archlinux.org/packages/k/kpmcore/kpmcore-26.08.3-1-x86_64.pkg.tar.zst")
-sha256sums=('527378cce36527314121a8acc00623e43ea92c7b80bb0ee05ce400d972fff19a')
+sha256sums=('1316a7049e3f722e4d5108a9908d1bea1acd1e4574612ffcf57c756d2970c057')
 
 package() {
 	tar --zstd -xf "$srcdir/kpmcore-26.08.3.pkg.tar.zst" -C "$pkgdir" usr
