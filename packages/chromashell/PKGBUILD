@@ -7,7 +7,7 @@
 #   CHROMASHELL_SRC=file:///abs/pfad/chromashell-sys CHROMASHELL_REF=feat/system-install
 #   AMANE_SRC=file:///abs/pfad/amane AMANE_REF=main
 pkgname=chromashell
-pkgver=0.1.0.r232.gf66c35c
+pkgver=0.1.0.r233.ga4337fe
 pkgrel=1
 pkgdesc="Chromashell: Top-Bar, Launcher und Panels fuer Hyprland (amane-Shell)"
 arch=('x86_64')
