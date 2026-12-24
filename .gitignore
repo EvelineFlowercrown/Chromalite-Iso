@@ -5,6 +5,7 @@ out/
 archiso/airootfs/etc/skel/*
 !archiso/airootfs/etc/skel/.gitkeep
 archiso/airootfs/etc/chromalite-release
+archiso/airootfs/usr/share/plymouth/themes/chromalite/
 repo/
 build/
 packages/*/src/

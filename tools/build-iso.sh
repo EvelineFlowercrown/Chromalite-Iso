@@ -47,6 +47,9 @@ if [ "$ROOT_STEP" != 1 ]; then
 if [ "$SYNC" = 1 ]; then
 	python3 "$REPO/tools/gen-packages.py" --modules "$CHROMALITE_SRC/modules"
 	python3 "$REPO/tools/sync-dotfiles.py" --source "$CHROMALITE_SRC" --clean
+	rm -rf "$REPO/archiso/airootfs/usr/share/plymouth/themes/chromalite"
+	install -d "$REPO/archiso/airootfs/usr/share/plymouth/themes/chromalite"
+	cp -a "$CHROMALITE_SRC/modules/plymouth/theme/." "$REPO/archiso/airootfs/usr/share/plymouth/themes/chromalite/"
 	{
 		echo "CHROMALITE_BUILD=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 		echo "CHROMALITE_DOTFILES=$(git -C "$CHROMALITE_SRC" rev-parse --short HEAD 2>/dev/null || echo unbekannt)"
@@ -58,6 +61,10 @@ if [ "$BUILD_REPO" = 1 ]; then
 fi
 [ -f "$REPO/repo/chromalite.db.tar.gz" ] || {
 	echo "repo/chromalite.db.tar.gz fehlt — erst tools/build-local-repo.sh laufen lassen." >&2
+	exit 1
+}
+[ -f "$REPO/archiso/airootfs/usr/share/plymouth/themes/chromalite/chromalite.plymouth" ] || {
+	echo "Plymouth-Theme fehlt im Profil — tools/build-iso.sh ohne --no-sync laufen lassen." >&2
 	exit 1
 }
 

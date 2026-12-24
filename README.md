@@ -22,6 +22,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/14-icons-und-standardbrowser.md` — Papirus-Ordnerfarben und Librewolf als Default
 - `docs/15-librewolf-addons.md` — DuckDuckGo-Start und automatische Addons per Policy
 - `docs/16-locale-und-rofi.md` — Locale-Archiv im Livesystem und ALT+Space
+- `docs/17-splash-branding.md` — Bootloader-Splash, Kernel-Cmdline und Plymouth
 
 Bauen:
 

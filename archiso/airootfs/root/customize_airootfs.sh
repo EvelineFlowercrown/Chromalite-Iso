@@ -6,3 +6,13 @@
 # rofi bricht dann mit "Failed to set locale" ab und ALT+Space wirkt tot.
 set -euo pipefail
 locale-gen
+
+# Plymouth-Theme fuer den Boot-Splash: Konfiguration setzen und Initramfs
+# nachbauen, damit das Theme und der plymouth-Hook sicher in beiden Kernen
+# landen (die Paket-Hooks liefen schon waehrend pacstrap).
+cat > /etc/plymouth/plymouthd.conf <<'PLYEOF'
+[Daemon]
+UseSimpledrm=1
+Theme=chromalite
+PLYEOF
+mkinitcpio -P
