@@ -1,0 +1,197 @@
+/* ChromaLite / Chromashell-Palette (Matugen basic.png, dark) */
+/* surface #1f0f0d, surfaceContainer #2d1b19, surfaceContainerHigh #392523,
+   outlineVariant #5d3f3b, onSurface #fcdbd6, onSurfaceVariant #e7bdb7,
+   primary #ffb4aa, primaryContainer #db1f1c, onPrimary #690003 */
+
+QWidget {
+    background-color: #1f0f0d;
+    color: #fcdbd6;
+    font-family: "Inter", sans-serif;
+    font-size: 10pt;
+}
+
+QDialog, QMainWindow, #mainApp, #sidebarApp {
+    background-color: #1f0f0d;
+}
+
+QLabel {
+    background: transparent;
+    color: #fcdbd6;
+}
+
+QLabel:disabled {
+    color: #5d3f3b;
+}
+
+QPushButton {
+    background-color: #392523;
+    color: #fcdbd6;
+    border: 1px solid #5d3f3b;
+    border-radius: 10px;
+    padding: 7px 16px;
+    min-height: 18px;
+}
+
+QPushButton:hover {
+    background-color: #2d1b19;
+    border-color: #ffb4aa;
+}
+
+QPushButton:pressed {
+    background-color: #db1f1c;
+    color: #ffffff;
+}
+
+QPushButton:default, QPushButton:focus {
+    background-color: #ffb4aa;
+    color: #690003;
+    border-color: #ffb4aa;
+}
+
+QPushButton:disabled {
+    background-color: #2d1b19;
+    color: #5d3f3b;
+    border-color: #392523;
+}
+
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit,
+QListView, QTreeView, QTableView {
+    background-color: #2d1b19;
+    color: #fcdbd6;
+    border: 1px solid #5d3f3b;
+    border-radius: 8px;
+    padding: 5px 8px;
+    selection-background-color: #db1f1c;
+    selection-color: #ffffff;
+}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QTextEdit:focus, QPlainTextEdit:focus {
+    border-color: #ffb4aa;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #2d1b19;
+    color: #fcdbd6;
+    border: 1px solid #5d3f3b;
+    selection-background-color: #ffb4aa;
+    selection-color: #690003;
+    outline: none;
+}
+
+QCheckBox, QRadioButton {
+    background: transparent;
+    color: #fcdbd6;
+    spacing: 8px;
+}
+
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #5d3f3b;
+    background-color: #2d1b19;
+}
+
+QCheckBox::indicator { border-radius: 4px; }
+QRadioButton::indicator { border-radius: 8px; }
+
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+    background-color: #ffb4aa;
+    border-color: #ffb4aa;
+}
+
+QProgressBar {
+    background-color: #2d1b19;
+    border: 1px solid #5d3f3b;
+    border-radius: 8px;
+    text-align: center;
+    color: #fcdbd6;
+    min-height: 18px;
+}
+
+QProgressBar::chunk {
+    background-color: #ffb4aa;
+    border-radius: 7px;
+}
+
+QScrollArea, QScrollArea > QWidget > QWidget {
+    background: transparent;
+    border: none;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: #5d3f3b;
+    border-radius: 5px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover { background: #ffb4aa; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+QSlider::groove:horizontal {
+    height: 4px;
+    background: #392523;
+    border-radius: 2px;
+}
+
+QSlider::sub-page:horizontal { background: #ffb4aa; border-radius: 2px; }
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin: -5px 0;
+    background: #ffb4aa;
+    border-radius: 7px;
+}
+
+QTableWidget, QTableView {
+    gridline-color: #392523;
+    alternate-background-color: #2d1b19;
+}
+
+QHeaderView::section {
+    background-color: #392523;
+    color: #e7bdb7;
+    border: none;
+    border-right: 1px solid #5d3f3b;
+    padding: 5px;
+}
+
+QGroupBox {
+    border: 1px solid #392523;
+    border-radius: 10px;
+    margin-top: 12px;
+    padding-top: 8px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    padding: 0 4px;
+    color: #e7bdb7;
+}
+
+QToolTip {
+    background-color: #392523;
+    color: #fcdbd6;
+    border: 1px solid #5d3f3b;
+    padding: 4px;
+}
+
+#debugButton {
+    background-color: transparent;
+    border: none;
+    color: #5d3f3b;
+    font-size: 8pt;
+}

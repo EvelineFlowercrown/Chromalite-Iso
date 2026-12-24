@@ -24,6 +24,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/16-locale-und-rofi.md` — Locale-Archiv im Livesystem und ALT+Space
 - `docs/17-splash-branding.md` — Bootloader-Splash, Kernel-Cmdline und Plymouth
 - `docs/18-installer-offline.md` — M2 Calamares-Offline-Installer (erster Stand)
+- `docs/19-testplatte-und-theme.md` — QEMU-Testplatte und Calamares-Theming
 
 Bauen:
 
