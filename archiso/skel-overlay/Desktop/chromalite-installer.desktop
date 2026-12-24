@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install ChromaLite
+Comment=Install ChromaLite on this computer
+TryExec=chromalite-installer
+Exec=chromalite-installer
+Icon=calamares
+Terminal=false
+Categories=System;

@@ -44,6 +44,8 @@ cachyos-keyring
 cachyos-mirrorlist
 cachyos-settings
 cachyos-hooks
+cachyos-calamares
+sddm
 chwd
 archlinux-keyring
 

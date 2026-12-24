@@ -15,6 +15,7 @@ bluez-utils
 brightnessctl
 btop
 btrfs-progs
+cachyos-calamares
 cachyos-hooks
 cachyos-keyring
 cachyos-mirrorlist
@@ -122,6 +123,7 @@ qt6ct
 ripgrep
 rofi
 satty
+sddm
 slurp
 smartmontools
 smbclient

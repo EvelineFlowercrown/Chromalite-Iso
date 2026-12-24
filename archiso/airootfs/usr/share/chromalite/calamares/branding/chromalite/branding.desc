@@ -1,0 +1,36 @@
+---
+componentName: chromalite
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+
+windowExpanding: normal
+windowSize: 1100px,560px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         ChromaLite
+    shortProductName:    ChromaLite
+    version:             2026.12
+    shortVersion:        2026.12
+    versionedName:       ChromaLite 2026.12
+    shortVersionedName:  ChromaLite 2026.12
+    bootloaderEntryName: ChromaLite
+    productUrl:          https://chromalite.local/
+    supportUrl:          https://chromalite.local/
+    knownIssuesUrl:      https://chromalite.local/
+    releaseNotesUrl:     https://chromalite.local/
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+style:
+    SidebarBackground:        "#161616"
+    SidebarText:              "#e8e8e8"
+    SidebarTextCurrent:       "#161616"
+    SidebarBackgroundCurrent: "#67e2d5"

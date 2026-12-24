@@ -23,6 +23,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/15-librewolf-addons.md` — DuckDuckGo-Start und automatische Addons per Policy
 - `docs/16-locale-und-rofi.md` — Locale-Archiv im Livesystem und ALT+Space
 - `docs/17-splash-branding.md` — Bootloader-Splash, Kernel-Cmdline und Plymouth
+- `docs/18-installer-offline.md` — M2 Calamares-Offline-Installer (erster Stand)
 
 Bauen:
 
