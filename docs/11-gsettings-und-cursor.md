@@ -15,7 +15,7 @@ Das Paket `chromalite-settings` bringt drei Dinge mit:
 Die Datei `packages/chromalite-settings/00-chromalite`:
 
 ```
-[org/cinnamon/desktop/default-applications/terminal]
+[org/cinnamon/desktop/applications/terminal]
 exec='kitty'
 
 [org/gnome/desktop/interface]
@@ -26,7 +26,7 @@ cursor-theme='Bibata-Modern-Classic'
 cursor-size=24
 ```
 
-`org.cinnamon.desktop.default-applications.terminal` kommt aus `cinnamon-desktop`, das die Live-ISO ohnehin über `nemo` bekommt. `dconf` und `gsettings-desktop-schemas` stehen als Paketabhängigkeiten in `chromalite-settings`, dazu `adw-gtk-theme`, `papirus-icon-theme` und `bibata-cursor-theme`.
+`org.cinnamon.desktop.default-applications.terminal` kommt aus `cinnamon-desktop`, das die Live-ISO ohnehin über `nemo` bekommt. Der Pfad in der dconf-Datei heißt `/org/cinnamon/desktop/applications/terminal/` und nicht wie die Schema-Kennung `default-applications`; mit dem falschen Pfad bleibt der Schema-Default `velocitty` aktiv, obwohl `dconf dump` den Wert `kitty` an der anderen Stelle zeigt. `dconf` und `gsettings-desktop-schemas` stehen als Paketabhängigkeiten in `chromalite-settings`, dazu `adw-gtk-theme`, `papirus-icon-theme` und `bibata-cursor-theme`.
 
 Der Cursor wird nicht mehr von einem Install-Skript nach `~/.local/share/icons` geladen: `bibata-cursor-theme` 2.0.7 liegt im CachyOS-Repository und wird als Abhängigkeit mitinstalliert, das Theme landet unter `/usr/share/icons/Bibata-Modern-Classic`. Die Hyprland-Umgebung setzt `XCURSOR_THEME=Bibata-Modern-Classic` und `XCURSOR_SIZE=24` ohnehin aus `environment_variables.lua`, GTK liest die Cursorwerte aus der GSettings-Datenbank.
 

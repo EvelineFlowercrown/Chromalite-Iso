@@ -1,4 +1,4 @@
-[org/cinnamon/desktop/default-applications/terminal]
+[org/cinnamon/desktop/applications/terminal]
 exec='kitty'
 
 [org/gnome/desktop/interface]
