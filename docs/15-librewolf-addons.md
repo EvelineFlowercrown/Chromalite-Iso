@@ -33,3 +33,5 @@ tools/ssh-guest.sh 'cat /etc/librewolf/policies/policies.json | head -5; ls ~/.l
 ```
 
 In `about:policies` zeigt Librewolf die aktiven Policies und ob sie fehlerfrei geparst wurden. Die installierten Addons stehen in `about:addons`; das Profilverzeichnis von Librewolf liegt unter `~/.librewolf/<zufallsname>.default-release/`.
+
+Im Dotfiles-Pack `chromalite-public` liegt derselbe Stand als Modul `librewolf-policies` (`modules/librewolf-policies/` mit `extras.json`, `merge-policy.py` und `install.sh`). Das Modul hängt von `librewolf` ab, führt beim dotman-Lauf `install.sh` aus und vergleicht die zusammengeführte Datei mit `/etc/librewolf/policies/policies.json`. Nur wenn sie sich unterscheidet, schreibt `install.sh` sie per sudo neu; sonst ist der Lauf ein No-op. Die ISO nutzt das Paket `chromalite-librewolf-policies`, das dieselbe Datei baut; Änderungen an Addons oder Startseite müssen in beiden `extras.json` nachgezogen werden.
