@@ -11,7 +11,7 @@ tools/build-iso.sh --no-repo
 
 Eingetragen sind Startseite und Standardsuche auf DuckDuckGo:
 
-- `Homepage` mit `URL: https://duckduckgo.com/` und `StartPage: homepage`
+- `Homepage` mit `URL: https://duckduckgo.com/?t=ffab` und `StartPage: homepage`
 - `SearchEngines` mit `Default: DuckDuckGo`
 
 Dazu kommen fünf Erweiterungen, alle mit `installation_mode: normal_installed`: Sie werden beim ersten Start und in jedem neuen Profil automatisch von addons.mozilla.org installiert, lassen sich aber vom Benutzer deaktivieren oder entfernen (bei `force_installed` wäre beides gesperrt). Der `install_url` zeigt jeweils auf `/firefox/downloads/latest/<slug>/latest.xpi`; für die Installation beim ersten Start braucht der Browser Netz.
