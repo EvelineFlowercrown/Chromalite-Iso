@@ -24,3 +24,9 @@ tools/build-iso.sh --no-repo
 ```
 
 Dann die ISO booten, `Install ChromaLite` in der Anwendungssuche (oder auf dem Desktop) starten und die Installation in einer frischen QEMU-VM mit leerer Platte durchklicken. Danach von der Zielplatte booten und pruefen: GRUB-Menue, SDDM-Anmeldung mit Hyprland, Benutzerhome mit Dotfiles, `locale`, `sudo` mit Passwort, Netzwerk, `plymouth`-/Splash-Theme im Zielsystem. Bekannte moegliche Nacharbeiten: SDDM-Theme (z. B. SilentSDDM aus dem Dotfiles-Modul), Limine/Grub-Theme im Zielsystem, Firstboot-Module (Gsettings/Cursor/Papyrus sind ueber das Paket `chromalite-settings` und den Skel bereits abgedeckt), Pruefung der Paketabhaengigkeiten des `cachyos-calamares`-Pakets in unserer `[cachyos]`-Repo-Kombination.
+
+## Kalamares-Start: KPMcore-Soname, QML und Slideshow
+
+Beim ersten Startversuch brach `/usr/bin/calamares` mit `libkpmcore.so.13: cannot open shared object file` ab. Das CachyOS-Paket `cachyos-calamares` 3.4.2-10 ist gegen KPMcore mit Soname 13 gebaut, die aktuellen Repos liefern aber `kpmcore` 26.12.0 mit `libkpmcore.so.14`. Der Profil-Symlink `/usr/lib/libkpmcore.so.13 -> libkpmcore.so.14` in `archiso/airootfs/usr/lib/` überbrückt das, bis CachyOS das Calamares-Paket gegen die neue KPMcore-Version neu baut; der Start und das Laden aller Module funktionieren damit.
+
+Ausserdem erwartet Calamares im mit `-c` gesetzten Datenverzeichnis ein Unterverzeichnis `qml/`. Es wird in `/usr/share/chromalite/calamares/qml` auf das mitgelieferte `/usr/share/calamares/qml` verlinkt. Das Branding braucht einen `slideshow`-Eintrag; `branding.desc` nutzt dafuer die Bildliste `[ "welcome.png" ]` statt eines QML-Skripts. Nach diesen drei Korrekturen startete Calamares im Offscreen-Test (`QT_QPA_PLATFORM=offscreen calamares -c ... -D8`) und lud die Seiten; der Test endete nur wegen der fehlenden leeren Zielplatte in der VM.

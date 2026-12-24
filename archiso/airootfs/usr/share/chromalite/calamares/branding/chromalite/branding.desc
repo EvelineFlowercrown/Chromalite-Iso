@@ -29,6 +29,8 @@ images:
     productIcon:         "icon.png"
     productWelcome:      "welcome.png"
 
+slideshow: [ "welcome.png" ]
+
 style:
     SidebarBackground:        "#161616"
     SidebarText:              "#e8e8e8"
