@@ -29,3 +29,25 @@ Der Optimierer aendert nichts an der Offline-Installation selbst: Die ISO ist we
 ## Bootfehler des installierten Systems
 
 Im gleichen Zug ist in `archiso/airootfs/usr/share/chromalite/calamares/modules/mount.conf` die btrfs-Kompression fuer `hddOptions`/`ssdOptions`/`nvmeOptions` entfernt (`defaults,noatime` statt `compress=zstd`). GRUB 2.16 brach beim Laden des zstd-komprimierten Kernels mit `premature end of file /@/boot/vmlinuz-linux-cachyos-lts` ab. Mit komprimierfreien btrfs-Volumes sollte das installierte System booten; spaeter kann man `/home` oder andere Subvolumes gezielt komprimieren, waehrend `/boot` unkomprimiert bleibt.
+
+## Varianten-Repo und Fallback auf nativen Selbstbau
+
+`chromalite-hwopt` versucht nach der CachyOS-Repo-Umschaltung zunaechst, ein fertiges Varianten-Repo fuer die erkannte Stufe zu laden. Der Standard-URL ist ein GitHub-Release-Asset unter
+
+```
+https://github.com/EvelineFlowercrown/Chromalite-Iso/releases/download/hwopt-<level>
+```
+
+mit den Assets `chromalite.db` (die Repo-Datenbank, nicht `.db.tar.gz`) und den `.pkg.tar.zst`-Dateien. Der Check ist `curl -fsSL .../chromalite.db`; ist das Release nicht vorhanden oder nicht erreichbar, nimmt der Optimierer den Fallback. Ueber `CHROMALITE_VARIANT_BASE` (oder `/etc/chromalite/hwopt.conf`, falls gesetzt) laesst sich die Basis-URL umstellen, ueber `CHROMALITE_ISO_REPO` das Quell-Repo fuer den Selbstbau.
+
+Bei erreichbarem Repo wird `[chromalite-<level>]` mit in den `chromalite-hwopt`-Block vor `[cachyos]` geschrieben und nach `pacman -Syu` mit `pacman -S --force` aus diesem Repo neu installiert (die Paketversionen sind gleich, deshalb `--force`). Bei fehlendem Repo installiert der Optimierer `base-devel`, `rust`, `cargo`, `git`, `python` und `curl`, klont `chromalite-iso`, baut alle eigenen Pakete mit `CHROMALITE_MARCH=<x86-64-v3|x86-64-v4|znver4>` in `/var/cache/chromalite-hwopt/repo-<level>` und installiert sie mit `pacman -U`. Der Bau dauert einige Minuten, das Protokoll steht in `/var/log/chromalite-hwopt.log`. Der Fallback braucht Netz fuer die Quell-Repos und Cargo-Crates.
+
+Varianten-Repos bauen und als Release veroeffentlichen:
+
+```
+CHROMALITE_MARCH=x86-64-v3 CHROMALITE_REPO_DIR=repo-v3 tools/build-local-repo.sh
+cp -L repo-v3/chromalite.db.tar.gz repo-v3/chromalite.db
+# GitHub Release hwopt-v3 anlegen und chromalite.db + repo-v3/*.pkg.tar.zstUploads hochladen
+```
+
+Entsprechend `hwopt-v4` (mit `CHROMALITE_MARCH=x86-64-v4`) und `hwopt-znver4` (`CHROMALITE_MARCH=znver4`).

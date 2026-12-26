@@ -12,6 +12,9 @@ BACKUP=/etc/pacman.conf.pre-hwopt
 LOG=/var/log/chromalite-hwopt.log
 MARK_BEGIN="# BEGIN chromalite-hwopt"
 MARK_END="# END chromalite-hwopt"
+VARIANT_BASE="${CHROMALITE_VARIANT_BASE:-https://github.com/EvelineFlowercrown/Chromalite-Iso/releases/download}"
+ISO_REPO="${CHROMALITE_ISO_REPO:-https://github.com/EvelineFlowercrown/Chromalite-Iso.git}"
+OWN_PACKAGES=(chromashell chromashell-hyprbars chromafetch chromacon chroma-md chromaupdater-git chromalite-settings python-pywalfox chromalite-librewolf-policies chromalite-hwopt)
 
 log() {
 	printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG" >&2
@@ -77,12 +80,19 @@ show_status() {
 
 write_repo_block() {
 	local level="$1"
+	local variant_server="${2:-}"
 	local block=""
-	local spec arch r1 r2 r3
 	if [ "$level" != "v2" ]; then
+		local spec arch r1 r2 r3
 		spec="$(level_repos "$level")"
 		read -r arch r1 r2 r3 <<<"$spec"
-		block="$MARK_BEGIN
+		block="$MARK_BEGIN"
+		if [ -n "$variant_server" ]; then
+			block="$block
+[chromalite-$level]
+Server = $variant_server"
+		fi
+		block="$block
 [$r1]
 Server = https://mirror.cachyos.org/repo/$arch/\$repo
 
@@ -118,6 +128,44 @@ path.write_text('\n'.join(out) + '\n')
 PY
 }
 
+variant_available() {
+	local level="$1"
+	curl -fsSL --max-time 10 -o /dev/null "${VARIANT_BASE}/hwopt-${level}/chromalite.db" 2>/dev/null
+}
+
+build_own_packages_native() {
+	local level="$1"
+	local march
+	case "$level" in
+		v3) march=x86-64-v3 ;;
+		v4) march=x86-64-v4 ;;
+		znver4) march=znver4 ;;
+		*) return 1 ;;
+	esac
+	local work=/var/cache/chromalite-hwopt
+	log "kein Varianten-Repo fuer $level erreichbar - baue eigene Pakete nativ fuer $march"
+	if ! pacman -S --needed --noconfirm base-devel rust cargo git python curl >>"$LOG" 2>&1; then
+		log "Build-Werkzeuge konnten nicht installiert werden"
+		return 1
+	fi
+	mkdir -p "$work"
+	if [ -d "$work/iso/.git" ]; then
+		git -C "$work/iso" fetch --depth 1 origin main >>"$LOG" 2>&1 && git -C "$work/iso" reset --hard FETCH_HEAD >>"$LOG" 2>&1 || return 1
+	else
+		git clone --depth 1 "$ISO_REPO" "$work/iso" >>"$LOG" 2>&1 || return 1
+	fi
+	rm -rf "$work/repo-$level"
+	if ! (cd "$work/iso" && CHROMALITE_MARCH="$march" CHROMALITE_REPO_DIR="$work/repo-$level" tools/build-local-repo.sh >>"$LOG" 2>&1); then
+		log "nativer Paketbau fehlgeschlagen"
+		return 1
+	fi
+	if ! pacman -U --noconfirm "$work/repo-$level"/*.pkg.tar.zst >>"$LOG" 2>&1; then
+		log "Installation der selbstgebauten Pakete fehlgeschlagen"
+		return 1
+	fi
+	log "eigene Pakete nativ fuer $march gebaut und installiert"
+}
+
 mark_done() {
 	mkdir -p "$STATE_DIR"
 	printf '%s\n' "$1" > "$DONE_FILE"
@@ -149,13 +197,33 @@ apply_level() {
 		mark_done v2
 		return 0
 	fi
+	local variant_server=""
+	if variant_available "$level"; then
+		variant_server="${VARIANT_BASE}/hwopt-${level}"
+		log "Varianten-Repo fuer $level erreichbar: $variant_server"
+	else
+		log "Varianten-Repo fuer $level fehlt oder ist nicht erreichbar - Fallback: eigener Paketbau"
+	fi
 	[ -f "$BACKUP" ] || cp -a "$PACMAN_CONF" "$BACKUP"
-	write_repo_block "$level"
+	write_repo_block "$level" "$variant_server"
 	log "aktiviere $level-Repos und aktualisiere Pakete ..."
 	if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
 		log "pacman -Syu fehlgeschlagen - stelle pacman.conf wieder her"
 		cp -a "$BACKUP" "$PACMAN_CONF"
 		return 1
+	fi
+	if [ -n "$variant_server" ]; then
+		log "installiere eigene Pakete aus dem $level-Varianten-Repo ..."
+		if ! pacman -S --noconfirm --force "${OWN_PACKAGES[@]}" >>"$LOG" 2>&1; then
+			log "Installation der Varianten-Pakete fehlgeschlagen - baue stattdessen nativ"
+			if ! build_own_packages_native "$level"; then
+				return 1
+			fi
+		fi
+	else
+		if ! build_own_packages_native "$level"; then
+			return 1
+		fi
 	fi
 	mark_done "$level"
 	log "Hardware-Optimierung auf $level abgeschlossen"
