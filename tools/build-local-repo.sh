@@ -12,6 +12,10 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="${CHROMALITE_REPO_DIR:-$REPO/repo}"
+case "$REPO_DIR" in
+	/*) ;;
+	*) REPO_DIR="$REPO/$REPO_DIR" ;;
+esac
 MARCH="${CHROMALITE_MARCH:-x86-64-v2}"
 ONLY=("$@")
 
@@ -21,6 +25,7 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 mkdir -p "$REPO_DIR"
+REPO_DIR="$(cd "$REPO_DIR" && pwd)"
 # Host-unabhaengige Baseline: CachyOS' /etc/makepkg.conf setzt -march=native
 # und -C target-cpu=native. Fuer die ISO bauen wir standardmaessig x86-64-v2;
 # fuer spaetere Varianten-Repos kann CHROMALITE_MARCH=x86-64-v3/v4/znver4 und
@@ -46,6 +51,11 @@ for pkgdir in "$REPO"/packages/*/; do
 		[ "$wanted" = 1 ] || continue
 	fi
 	echo "== baue $name"
+	# Veraltete nackte Git-Spiegel aus frueheren Quell-URLs entfernen; makepkg
+	# prueft vorhandene Klone gegen die aktuelle source-URL und bricht sonst ab.
+	for stale in "$pkgdir"/*/; do
+		[ -f "$stale/HEAD" ] && [ -d "$stale/objects" ] && rm -rf "$stale"
+	done
 	# --nodeps: Laufzeitabhaengigkeiten muessen auf dem Build-Host nicht
 	# installiert sein (z. B. bibata-cursor-theme); sie landen trotzdem als
 	# Abhaengigkeiten im Paket. Fehlende Build-Werkzeuge fallen beim Bau auf.
