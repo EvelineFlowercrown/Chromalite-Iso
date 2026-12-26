@@ -12,7 +12,7 @@ license=('BSD-3-Clause')
 depends=('hyprland')
 makedepends=('git' 'base-devel' 'hyprland')
 _chromashell_src="${CHROMASHELL_SRC:-https://gitlab.pabler.de/EvelineFlowercrown/chromashell.git}"
-_chromashell_ref="${CHROMASHELL_REF:-main}"
+_chromashell_ref="${CHROMASHELL_REF:-feat/system-install}"
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins.git#tag=${_hypr_tag}"
         "chromashell::git+${_chromashell_src}#branch=${_chromashell_ref}")
 sha256sums=('SKIP' 'SKIP')
