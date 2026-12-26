@@ -29,9 +29,10 @@ CONF="$(mktemp)"
 trap 'rm -f "$CONF"' EXIT
 cat > "$CONF" <<EOF
 source /etc/makepkg.conf
+for _c in /etc/makepkg.conf.d/*.conf; do [ -r "\$_c" ] && source "\$_c"; done
 CFLAGS="\${CFLAGS//-march=native/-march=$MARCH}"
 CXXFLAGS="\${CXXFLAGS//-march=native/-march=$MARCH}"
-RUSTFLAGS="\${RUSTFLAGS//-C target-cpu=native/-C target-cpu=$MARCH}"
+RUSTFLAGS="-C opt-level=3 -C target-cpu=$MARCH"
 EOF
 echo "== Baue fuer $MARCH -> $REPO_DIR"
 built=0
