@@ -1,0 +1,16 @@
+[Unit]
+Description=ChromaLite hardware optimization (CPU repo variant)
+Wants=network-online.target
+After=network-online.target NetworkManager.service
+ConditionPathExists=!/var/lib/chromalite/hwopt.done
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/chromalite-hwopt --auto
+TimeoutStartSec=3600
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+pkgname=chromalite-hwopt
+pkgver=1
+pkgrel=1
+pkgdesc="Hardware-Optimierer: schaltet nach der Installation auf die passenden CachyOS-Repo-Varianten um"
+arch=('any')
+url="https://github.com/EvelineFlowercrown/Chromalite-Iso"
+license=('GPL-3.0-or-later')
+depends=('bash' 'coreutils' 'grep' 'sed' 'pacman' 'curl' 'python' 'iproute2')
+source=('chromalite-hwopt' 'chromalite-hwopt.service')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+	install -Dm755 "$srcdir/chromalite-hwopt" "$pkgdir/usr/bin/chromalite-hwopt"
+	install -Dm644 "$srcdir/chromalite-hwopt.service" "$pkgdir/usr/lib/systemd/system/chromalite-hwopt.service"
+	install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+	ln -s ../chromalite-hwopt.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/chromalite-hwopt.service"
+}

@@ -11,7 +11,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO_DIR="$REPO/repo"
+REPO_DIR="${CHROMALITE_REPO_DIR:-$REPO/repo}"
+MARCH="${CHROMALITE_MARCH:-x86-64-v2}"
 ONLY=("$@")
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -20,6 +21,19 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 
 mkdir -p "$REPO_DIR"
+# Host-unabhaengige Baseline: CachyOS' /etc/makepkg.conf setzt -march=native
+# und -C target-cpu=native. Fuer die ISO bauen wir standardmaessig x86-64-v2;
+# fuer spaetere Varianten-Repos kann CHROMALITE_MARCH=x86-64-v3/v4/znver4 und
+# CHROMALITE_REPO_DIR=repo-v3 gesetzt werden.
+CONF="$(mktemp)"
+trap 'rm -f "$CONF"' EXIT
+cat > "$CONF" <<EOF
+source /etc/makepkg.conf
+CFLAGS="\${CFLAGS//-march=native/-march=$MARCH}"
+CXXFLAGS="\${CXXFLAGS//-march=native/-march=$MARCH}"
+RUSTFLAGS="\${RUSTFLAGS//-C target-cpu=native/-C target-cpu=$MARCH}"
+EOF
+echo "== Baue fuer $MARCH -> $REPO_DIR"
 built=0
 for pkgdir in "$REPO"/packages/*/; do
 	name="$(basename "$pkgdir")"
@@ -34,7 +48,7 @@ for pkgdir in "$REPO"/packages/*/; do
 	# --nodeps: Laufzeitabhaengigkeiten muessen auf dem Build-Host nicht
 	# installiert sein (z. B. bibata-cursor-theme); sie landen trotzdem als
 	# Abhaengigkeiten im Paket. Fehlende Build-Werkzeuge fallen beim Bau auf.
-	(cd "$pkgdir" && PKGDEST="$REPO_DIR" makepkg -f -c --noconfirm --noprogressbar --nodeps)
+	(cd "$pkgdir" && PKGDEST="$REPO_DIR" makepkg -f -c --noconfirm --noprogressbar --nodeps --config "$CONF")
 	built=$((built + 1))
 done
 

@@ -25,6 +25,7 @@ Aufbau und Hintergruende stehen in `docs/`:
 - `docs/17-splash-branding.md` — Bootloader-Splash, Kernel-Cmdline und Plymouth
 - `docs/18-installer-offline.md` — M2 Calamares-Offline-Installer (erster Stand)
 - `docs/19-testplatte-und-theme.md` — QEMU-Testplatte und Calamares-Theming
+- `docs/20-v2-basis-und-hardware-optimierung.md` — v2-Basis, Hardware-Optimierer und GRUB-Fix
 
 Bauen:
 

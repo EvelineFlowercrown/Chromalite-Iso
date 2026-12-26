@@ -1,0 +1,31 @@
+# x86-64-v2-Basis und Hardware-Optimierer
+
+## Warum die v2-Basis
+
+Unsere eigenen Pakete wurden bisher mit CachyOS' `/etc/makepkg.conf` gebaut, die `CFLAGS=-march=native` und `RUSTFLAGS=-C target-cpu=native` setzt. Auf dem Zen-4-Buildhost landeten dadurch AVX-512-/Zen-4-Instruktionen in `chromashell`, `chroma-md`, `chromafetch` usw.; auf einem x86-64-v3-Rechner fuehrte das zu SIGILL. Zusaetzlich zeigte `archiso/pacman.conf` auf die CachyOS-Repos `cachyos-v3`/`-core-v3`/`-extra-v3`, die ebenfalls mindestens v3 voraussetzen.
+
+Das ist jetzt umgestellt:
+
+- `archiso/pacman.conf` und `archiso/airootfs/etc/pacman.conf` nutzen nur das generische `[cachyos]` (`https://mirror.cachyos.org/repo/$arch/$repo`) sowie Arch `core`, `extra`, `multilib`. Alle 174 regulaeren ISO-Pakete sind in diesen generischen Repos vorhanden; librewolf, awww, firefoxpwa, pinta usw. kommen inzwischen aus Arch `extra`.
+- `tools/build-local-repo.sh` schreibt eine temporaere makepkg-Konfiguration, die `/etc/makepkg.conf` sourced und `-march=native` durch `-march=x86-64-v2` sowie `-C target-cpu=native` durch `-C target-cpu=x86-64-v2` ersetzt (Default `CHROMALITE_MARCH=x86-64-v2`). Fuer spaetere Varianten-Repos kann man `CHROMALITE_MARCH=x86-64-v3/v4/znver4` und `CHROMALITE_REPO_DIR=repo-v3` setzen. So gebaute Pakete landen per Default in `repo/` und werden in die ISO gepackt.
+- Pruefung: Ein v2-Paket darf in seinen Binaries keine AVX/AVX2/AVX-512-Registerbefehle enthalten; nach dem Neubau kann man das z. B. mit `objdump -d` auf `%ymm`/`%zmm` pruefen und die ISO auf dem v3-Rechner des Vaters testen.
+
+## Hardware-Optimierer
+
+Das Paket `chromalite-hwopt` (`packages/chromalite-hwopt/`) installiert `/usr/bin/chromalite-hwopt` und eine einmalig aktivierte Systemd-Unit `chromalite-hwopt.service`:
+
+- `chromalite-hwopt detect` liest `/proc/cpuinfo` und liefert `v2`, `v3`, `v4` oder `znver4` (AMD-Familie 25 mit AVX-512). v4 verlangt AVX-512F/BW/CD/DQ/VL, v3 AVX/AVX2/BMI1/BMI2/FMA/MOVBE/XSAVES/OSXSAVE.
+- `chromalite-hwopt status` zeigt CPU-Level, State-Datei und den aktuell in `/etc/pacman.conf` gesetzten Repo-Block.
+- `chromalite-hwopt apply [--level LEVEL]` schaltet die passenden CachyOS-Repos vor `[cachyos]` in `/etc/pacman.conf` und fuehrt `pacman -Syu --noconfirm` aus; vorher wird `/etc/pacman.conf.pre-hwopt` gesichert, bei einem Fehler zurueckgespielt. Die Repo-Server sind:
+  - v3: `cachyos-v3`, `cachyos-core-v3`, `cachyos-extra-v3` unter `/repo/x86_64_v3/$repo`
+  - v4: `cachyos-v4`, `cachyos-core-v4`, `cachyos-extra-v4` unter `/repo/x86_64_v4/$repo`
+  - znver4: `cachyos-znver4`, `cachyos-core-znver4`, `cachyos-extra-znver4` unter `/repo/x86_64_v4/$repo`
+- Die Unit hat `ConditionPathExists=!/run/archiso` (Livesystem bleibt immer v2) und `!/var/lib/chromalite/hwopt.done`. Beim ersten Start des installierten Systems nach dem Login versucht sie die Optimierung; ohne Netz bricht sie ohne Done-Datei ab und versucht es beim naechsten Boot erneut. Nach Erfolg steht das gewaehlte Level in `/var/lib/chromalite/hwopt.done`, das Protokoll in `/var/log/chromalite-hwopt.log`.
+
+Die eigenen Pakete (`chromashell` usw.) sind in der ISO v2. Fuer maximale Leistung nach der Installation koennen wir spaeter zusaetzlich Varianten-Repos (v3/v4/znver4) bauen (`CHROMALITE_MARCH`, `CHROMALITE_REPO_DIR`) und im Optimierer als `[chromalite-<level>]` ergaenzen; die ISO waechst dadurch nicht. Alternativ ist ein optionaler nativer Rebuild auf dem Zielsystem moeglich (Rust + base-devel, `makepkg` mit `-march=native`).
+
+Der Optimierer aendert nichts an der Offline-Installation selbst: Die ISO ist weiterhin komplett offline installierbar, die Optimierung ist ein optionaler, netzabhaengiger Schritt danach.
+
+## Bootfehler des installierten Systems
+
+Im gleichen Zug ist in `archiso/airootfs/usr/share/chromalite/calamares/modules/mount.conf` die btrfs-Kompression fuer `hddOptions`/`ssdOptions`/`nvmeOptions` entfernt (`defaults,noatime` statt `compress=zstd`). GRUB 2.16 brach beim Laden des zstd-komprimierten Kernels mit `premature end of file /@/boot/vmlinuz-linux-cachyos-lts` ab. Mit komprimierfreien btrfs-Volumes sollte das installierte System booten; spaeter kann man `/home` oder andere Subvolumes gezielt komprimieren, waehrend `/boot` unkomprimiert bleibt.

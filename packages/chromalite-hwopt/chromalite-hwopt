@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# ChromaLite Hardware-Optimierer.
+# Erkennt das CPU-Level (x86-64-v2/v3/v4, AMD Zen4=znver4) und schaltet
+# pacman nach der Installation auf die passenden CachyOS-Repo-Varianten um.
+# Das Live-System bleibt immer bei der generischen v2-Basis.
+set -euo pipefail
+
+PACMAN_CONF=/etc/pacman.conf
+STATE_DIR=/var/lib/chromalite
+DONE_FILE="$STATE_DIR/hwopt.done"
+BACKUP=/etc/pacman.conf.pre-hwopt
+LOG=/var/log/chromalite-hwopt.log
+MARK_BEGIN="# BEGIN chromalite-hwopt"
+MARK_END="# END chromalite-hwopt"
+
+log() {
+	printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG" >&2
+}
+
+has_flags() {
+	local flags
+	flags=" $(grep -m1 '^flags' /proc/cpuinfo | cut -d: -f2- | tr '\t' ' ' | tr -s ' ' | tr '\n' ' ') "
+	local f
+	for f in "$@"; do
+		case "$flags" in
+			*" $f "*) ;;
+			*) return 1 ;;
+		esac
+	done
+	return 0
+}
+
+detect_level() {
+	local vendor family model v4=0 v3=0
+	vendor="$(awk -F: '/^vendor_id/{gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' /proc/cpuinfo)"
+	family="$(awk -F: '/^cpu family/{gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' /proc/cpuinfo)"
+	model="$(awk -F: '/^model[ \t]*:/{gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' /proc/cpuinfo)"
+	if has_flags avx512f avx512bw avx512cd avx512dq avx512vl; then v4=1; fi
+	if has_flags avx avx2 bmi1 bmi2 fma movbe xsaves osxsave; then v3=1; fi
+	if [ "$v4" = 1 ]; then
+		if [ "$vendor" = "AuthenticAMD" ] && [ "${family:-0}" = "25" ]; then
+			echo "znver4"
+		else
+			echo "v4"
+		fi
+	elif [ "$v3" = 1 ]; then
+		echo "v3"
+	else
+		echo "v2"
+	fi
+}
+
+level_repos() {
+	case "$1" in
+		v3) echo "x86_64_v3 cachyos-v3 cachyos-core-v3 cachyos-extra-v3" ;;
+		v4) echo "x86_64_v4 cachyos-v4 cachyos-core-v4 cachyos-extra-v4" ;;
+		znver4) echo "x86_64_v4 cachyos-znver4 cachyos-core-znver4 cachyos-extra-znver4" ;;
+		v2|"") echo "" ;;
+		*) echo "unbekanntes Level: $1" >&2; return 2 ;;
+	esac
+}
+
+show_status() {
+	local level installed
+	level="$(detect_level)"
+	installed="v2"
+	[ -f "$DONE_FILE" ] && installed="$(cat "$DONE_FILE" 2>/dev/null || echo v2)"
+	echo "CPU-Level:   $level"
+	echo "hwopt-Status:$installed"
+	echo "pacman-Repos:"
+	if grep -qF "$MARK_BEGIN" "$PACMAN_CONF" 2>/dev/null; then
+		sed -n "/^$MARK_BEGIN/,/^$MARK_END/p" "$PACMAN_CONF"
+	else
+		echo "  (generische v2-Basis)"
+	fi
+}
+
+write_repo_block() {
+	local level="$1"
+	local block=""
+	local spec arch r1 r2 r3
+	if [ "$level" != "v2" ]; then
+		spec="$(level_repos "$level")"
+		read -r arch r1 r2 r3 <<<"$spec"
+		block="$MARK_BEGIN
+[$r1]
+Server = https://mirror.cachyos.org/repo/$arch/\$repo
+
+[$r2]
+Server = https://mirror.cachyos.org/repo/$arch/\$repo
+
+[$r3]
+Server = https://mirror.cachyos.org/repo/$arch/\$repo
+$MARK_END"
+	fi
+	python3 - "$PACMAN_CONF" "$block" <<'PY'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+block = sys.argv[2]
+lines = path.read_text().splitlines()
+out = []
+skip = False
+for line in lines:
+    if line.startswith('# BEGIN chromalite-hwopt'):
+        skip = True
+        continue
+    if line.startswith('# END chromalite-hwopt'):
+        skip = False
+        continue
+    if skip:
+        continue
+    if line.strip() == '[cachyos]' and block:
+        out.append(block)
+        out.append('')
+    out.append(line)
+path.write_text('\n'.join(out) + '\n')
+PY
+}
+
+mark_done() {
+	mkdir -p "$STATE_DIR"
+	printf '%s\n' "$1" > "$DONE_FILE"
+}
+
+apply_level() {
+	local level="$1"
+	local online="${2:-0}"
+	if [ -d /run/archiso ]; then
+		echo "Livesystem erkannt - Hardware-Optimierer wird nicht angewendet (ISO bleibt v2)."
+		return 0
+	fi
+	if [ "$(id -u)" -ne 0 ]; then
+		echo "chromalite-hwopt apply braucht root (sudo)." >&2
+		return 1
+	fi
+	if [ "$online" = 1 ]; then
+		if ! curl -fsS --max-time 8 -o /dev/null https://mirror.cachyos.org/ 2>/dev/null; then
+			log "kein Netz - Hardware-Optimierer wird beim naechsten Boot erneut versucht"
+			return 0
+		fi
+	fi
+	if [ -f "$DONE_FILE" ] && [ "$(cat "$DONE_FILE" 2>/dev/null)" = "$level" ]; then
+		log "bereits auf $level optimiert"
+		return 0
+	fi
+	if [ "$level" = "v2" ]; then
+		log "CPU unterstuetzt nur x86-64-v2 - generische Basis bleibt aktiv"
+		mark_done v2
+		return 0
+	fi
+	[ -f "$BACKUP" ] || cp -a "$PACMAN_CONF" "$BACKUP"
+	write_repo_block "$level"
+	log "aktiviere $level-Repos und aktualisiere Pakete ..."
+	if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
+		log "pacman -Syu fehlgeschlagen - stelle pacman.conf wieder her"
+		cp -a "$BACKUP" "$PACMAN_CONF"
+		return 1
+	fi
+	mark_done "$level"
+	log "Hardware-Optimierung auf $level abgeschlossen"
+}
+
+cmd="${1:-status}"
+shift || true
+case "$cmd" in
+	detect|--detect)
+		detect_level
+		;;
+	status|--status)
+		show_status
+		;;
+	apply|--apply)
+		level=""
+		while [ "$#" -gt 0 ]; do
+			case "$1" in
+				--level) shift; level="${1:?--level braucht v2|v3|v4|znver4}" ;;
+				*) echo "unbekannte Option: $1" >&2; exit 2 ;;
+			esac
+			shift
+		done
+		[ -n "$level" ] || level="$(detect_level)"
+		apply_level "$level" 0
+		;;
+	--auto)
+		if [ -f "$DONE_FILE" ]; then exit 0; fi
+		level="$(detect_level)"
+		apply_level "$level" 1
+		;;
+	-h|--help)
+		cat <<'USAGE'
+chromalite-hwopt detect
+chromalite-hwopt status
+chromalite-hwopt apply [--level v2|v3|v4|znver4]
+chromalite-hwopt --auto   (systemd, einmalig nach der Installation)
+USAGE
+		;;
+	*)
+		echo "unbekannter Befehl: $cmd" >&2
+		exit 2
+		;;
+esac
