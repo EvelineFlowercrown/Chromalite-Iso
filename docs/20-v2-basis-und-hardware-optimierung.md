@@ -46,7 +46,7 @@ Varianten-Repos bauen und als Release veroeffentlichen:
 
 ```
 CHROMALITE_MARCH=x86-64-v3 CHROMALITE_REPO_DIR=repo-v3 tools/build-local-repo.sh
-cp -L repo-v3/chromalite.db.tar.gz repo-v3/chromalite.db
+cp --remove-destination -L repo-v3/chromalite.db.tar.gz repo-v3/chromalite.db
 # GitHub Release hwopt-v3 anlegen und chromalite.db + repo-v3/*.pkg.tar.zstUploads hochladen
 ```
 

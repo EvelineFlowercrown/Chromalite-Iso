@@ -1,6 +1,0 @@
-# pack-refs with: peeled fully-peeled sorted 
-8bc129218954035f2ffee18c3d7330e3d8ae4e78 refs/heads/backup/pre-table-ui-2026-11-03
-3e26ef421550684d3f66cf8d7609d3b7d3eb832a refs/heads/feat/editor
-87f73dddc520f8ed87a2413251b4fae6c9002fe7 refs/heads/feature/compute-placeholders
-9bbe341fdb8c467504f2ee8ff870b146dd4ecbe3 refs/heads/feature/tabular-formats
-d8045c028669a4f7d44f2fed5511124109db323f refs/heads/main

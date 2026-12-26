@@ -16,3 +16,12 @@ packages/*/*.pkg.tar.zst
 packages/*/amane
 packages/*/chromashell
 packages/*/hyprland-plugins
+
+# Repo-Varianten (hwopt)
+repo-v*/
+packages/*/repo-v*/
+# nackte Git-Spiegel der Quell-Pakete (von build-local-repo gepflegt)
+packages/*/chroma-md
+packages/*/chromacon
+packages/*/chromafetch
+packages/*/chromaupdater-git
