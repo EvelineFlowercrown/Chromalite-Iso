@@ -36,7 +36,7 @@ Der Fix in `shellprocess-prepare.conf` schreibt beide Kernel nach dem Entpacken 
 
 ## Varianten-Repo und Fallback auf nativen Selbstbau
 
-`chromalite-hwopt` versucht nach der CachyOS-Repo-Umschaltung zunaechst, ein fertiges Varianten-Repo fuer die erkannte Stufe zu laden. Der Standard-URL ist ein GitHub-Release-Asset unter
+`chromalite-hwopt` waehlt zuerst das beste vorhandene Varianten-Repo fuer die erkannte Stufe (auf znver4 also `hwopt-znver4`, sonst `hwopt-v4`, sonst `hwopt-v3`). Die CachyOS-Repo-Stufe wird davon getrennt bestimmt: Klappt `pacman -Syu` mit znver4 nicht, versucht der Optimierer v4 und danach v3; die eigenen Pakete kommen aber weiterhin aus dem vorhandenen Varianten-Release. Erst wenn kein passendes Release erreichbar ist, baut er nativ. Der Standard-URL ist ein GitHub-Release-Asset unter
 
 ```
 https://github.com/EvelineFlowercrown/Chromalite-Iso/releases/download/hwopt-<level>

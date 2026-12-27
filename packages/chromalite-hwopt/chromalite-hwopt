@@ -214,42 +214,59 @@ apply_level() {
 		*) candidates="$level" ;;
 	esac
 
-	[ -f "$BACKUP" ] || cp -a "$PACMAN_CONF" "$BACKUP"
-	local candidate variant_server
+	# Erst das beste verfuegbare Varianten-Repo waehlen (znver4 > v4 > v3).
+	# Die CachyOS-Repo-Stufe wird getrennt bestimmt: klappt znver4/pacman
+	# nicht, wird v4/v3 versucht; die eigenen Pakete kommen aber weiterhin
+	# aus dem vorhandenen Release, statt unnoetig nativ zu bauen.
+	local variant_level="" variant_server="" candidate
 	for candidate in $candidates; do
-		variant_server=""
 		if variant_available "$candidate"; then
+			variant_level="$candidate"
 			variant_server="${VARIANT_BASE}/hwopt-${candidate}"
 			log "Varianten-Repo fuer $candidate erreichbar: $variant_server"
-		else
-			log "Varianten-Repo fuer $candidate fehlt oder ist nicht erreichbar - Fallback: eigener Paketbau"
+			break
 		fi
+		log "Varianten-Repo fuer $candidate fehlt oder ist nicht erreichbar"
+	done
+	if [ -z "$variant_server" ]; then
+		log "kein passendes Varianten-Repo erreichbar - Fallback: eigener Paketbau"
+	fi
+
+	[ -f "$BACKUP" ] || cp -a "$PACMAN_CONF" "$BACKUP"
+	local repo_level=""
+	for candidate in $candidates; do
 		cp -a "$BACKUP" "$PACMAN_CONF"
 		write_repo_block "$candidate" "$variant_server"
 		log "aktiviere $candidate-Repos und aktualisiere Pakete ..."
-		if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
-			log "pacman -Syu fuer $candidate fehlgeschlagen - stelle pacman.conf wieder her"
-			tail -n 40 "$LOG" >&2 || true
-			cp -a "$BACKUP" "$PACMAN_CONF"
-			continue
+		if pacman -Syu --noconfirm >>"$LOG" 2>&1; then
+			repo_level="$candidate"
+			break
 		fi
-		if [ -n "$variant_server" ]; then
-			log "installiere eigene Pakete aus dem $candidate-Varianten-Repo ..."
-			if pacman -S --noconfirm --force "${OWN_PACKAGES[@]}" >>"$LOG" 2>&1; then
-				mark_done "$candidate"
-				log "Hardware-Optimierung auf $candidate abgeschlossen"
-				return 0
-			fi
-			log "Installation der Varianten-Pakete fehlgeschlagen - baue stattdessen nativ"
-		fi
-		if build_own_packages_native "$candidate"; then
-			mark_done "$candidate"
-			log "Hardware-Optimierung auf $candidate abgeschlossen"
-			return 0
-		fi
-		log "natives Bauen fuer $candidate fehlgeschlagen"
+		log "pacman -Syu fuer $candidate fehlgeschlagen - stelle pacman.conf wieder her"
+		tail -n 40 "$LOG" >&2 || true
 		cp -a "$BACKUP" "$PACMAN_CONF"
 	done
+	if [ -z "$repo_level" ]; then
+		log "Hardware-Optimierung fehlgeschlagen - Details siehe $LOG"
+		return 1
+	fi
+	log "CachyOS-Repos auf $repo_level umgestellt"
+	if [ -n "$variant_server" ]; then
+		log "installiere eigene Pakete aus dem $variant_level-Varianten-Repo ..."
+		if pacman -S --noconfirm --force "${OWN_PACKAGES[@]}" >>"$LOG" 2>&1; then
+			mark_done "$repo_level"
+			log "Hardware-Optimierung auf $repo_level abgeschlossen (eigene Pakete: $variant_level)"
+			return 0
+		fi
+		log "Installation der Varianten-Pakete fehlgeschlagen - baue stattdessen nativ"
+	fi
+	if build_own_packages_native "$repo_level"; then
+		mark_done "$repo_level"
+		log "Hardware-Optimierung auf $repo_level abgeschlossen (eigene Pakete nativ)"
+		return 0
+	fi
+	log "natives Bauen fuer $repo_level fehlgeschlagen - stelle pacman.conf wieder her"
+	cp -a "$BACKUP" "$PACMAN_CONF"
 	log "Hardware-Optimierung fehlgeschlagen - Details siehe $LOG"
 	return 1
 }
