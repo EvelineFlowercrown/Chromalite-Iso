@@ -183,10 +183,15 @@ apply_level() {
 		return 1
 	fi
 	if [ "$online" = 1 ]; then
-		if ! curl -fsS --max-time 8 -o /dev/null https://mirror.cachyos.org/ 2>/dev/null; then
-			log "kein Netz - Hardware-Optimierer wird beim naechsten Boot erneut versucht"
-			return 0
-		fi
+		local attempt=0
+		while ! curl -fsS --max-time 5 -o /dev/null https://mirror.cachyos.org/ 2>/dev/null; do
+			attempt=$((attempt + 1))
+			if [ "$attempt" -ge 12 ]; then
+				log "kein Netz - Hardware-Optimierer wird beim naechsten Boot erneut versucht"
+				return 0
+			fi
+			sleep 5
+		done
 	fi
 	if [ -f "$DONE_FILE" ] && [ "$(cat "$DONE_FILE" 2>/dev/null)" = "$level" ]; then
 		log "bereits auf $level optimiert"
