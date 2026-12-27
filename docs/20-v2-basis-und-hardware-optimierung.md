@@ -28,7 +28,11 @@ Der Optimierer aendert nichts an der Offline-Installation selbst: Die ISO ist we
 
 ## Bootfehler des installierten Systems
 
-Im gleichen Zug ist in `archiso/airootfs/usr/share/chromalite/calamares/modules/mount.conf` die btrfs-Kompression fuer `hddOptions`/`ssdOptions`/`nvmeOptions` entfernt (`defaults,noatime` statt `compress=zstd`). GRUB 2.16 brach beim Laden des zstd-komprimierten Kernels mit `premature end of file /@/boot/vmlinuz-linux-cachyos-lts` ab. Mit komprimierfreien btrfs-Volumes sollte das installierte System booten; spaeter kann man `/home` oder andere Subvolumes gezielt komprimieren, waehrend `/boot` unkomprimiert bleibt.
+Der erste Verdacht war btrfs-Kompression: In `archiso/airootfs/usr/share/chromalite/calamares/modules/mount.conf` wurde `compress=zstd` aus `hddOptions`/`ssdOptions`/`nvmeOptions` entfernt (`defaults,noatime`). Das allein behob den Fehler aber nicht: Auch mit unkomprimiertem btrfs brach GRUB 2.16 beim Laden mit `premature end of file /@/boot/vmlinuz-linux-cachyos-lts` ab.
+
+Die tatsaechliche Ursache liegt in Calamares' `unpackfs`: Es kopiert die Kernel mit `rsync -S` (sparse). Die letzten 512 Byte der CachyOS-bzImages sind Nullbytes; rsync legt sie deshalb als Loch am Dateiende an. Auf btrfs mit `NO_HOLES` zeigt `filefrag` dann nur 4361 statt 4362 Bloecke, waehrend die Dateigroesse 512 Byte weiter reicht. GRUBs btrfs-Treiber bricht beim Lesen dieses Tail-Lochs mit `premature end of file` ab. Die Datei-Hashes stimmen mit der ISO ueberein, der Kernel selbst ist also intakt.
+
+Der Fix in `shellprocess-prepare.conf` schreibt beide Kernel nach dem Entpacken mit `cp --sparse=never` vollstaendig neu (`vmlinuz-linux-cachyos` und `vmlinuz-linux-cachyos-lts`). Danach hat die Datei wieder einen durchgehenden Extent bis zum Dateiende; das installierte System bootet von der Testplatte bis zum Kernel. Die btrfs-Optionen bleiben ohne `compress=zstd`, weil das Lochproblem auch mit dieser Einstellung auftrat.
 
 ## Varianten-Repo und Fallback auf nativen Selbstbau
 
@@ -51,3 +55,7 @@ cp --remove-destination -L repo-v3/chromalite.db.tar.gz repo-v3/chromalite.db
 ```
 
 Entsprechend `hwopt-v4` (mit `CHROMALITE_MARCH=x86-64-v4`) und `hwopt-znver4` (`CHROMALITE_MARCH=znver4`).
+
+## SDDM startet nach dem Booten
+
+Nach dem Kernel-Fix bootete die Testplatte bis zum Text-Login auf tty1, SDDM startete aber nicht. Ursache: Calamares' `displaymanager`-Modul schreibt nur `/etc/sddm.conf`, legt aber keinen Enable-Symlink `/etc/systemd/system/display-manager.service` an. `sddm.service` definiert in `[Install]` den Alias `display-manager.service`; der Fix in `shellprocess-post.conf` setzt den Symlink deshalb explizit auf `/usr/lib/systemd/system/sddm.service`. Danach erscheint der SDDM-Anmeldebildschirm mit der Session `Hyprland (uwsm-managed)`.

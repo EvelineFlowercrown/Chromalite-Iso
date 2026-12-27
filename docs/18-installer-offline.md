@@ -34,3 +34,7 @@ Ausserdem erwartet Calamares im mit `-c` gesetzten Datenverzeichnis ein Unterver
 ## Start ueber rofi/pkexec: Umgebung und /tmp-Log
 
 `pkexec` leert die Umgebung. Ohne explizit mitgegebene Wayland- und DBus-Variablen startet Calamares als root nicht auf dem Display und bricht mit `could not connect to display` bzw. einem Qt-xcb-Fehler ab. Der Wrapper `/usr/bin/chromalite-installer` ruft deshalb `pkexec /usr/bin/env HOME=... WAYLAND_DISPLAY=... XDG_RUNTIME_DIR=... DBUS_SESSION_BUS_ADDRESS=... XDG_CURRENT_DESKTOP=... XDG_SESSION_TYPE=... LANG=...` auf. Ausserdem entfernt er vorher ein eventuell vorhandenes `/tmp/cachyos-install.log`: CachyOS' Installer-Libs schreiben dort hinein, und bei `fs.protected_regular=2` verweigert der Kernel root das Oeffnen, wenn die Datei zuvor von `liveuser` angelegt wurde (Permission denied). In einer frischen Live-Sitzung ist das nicht kritisch, nach eigenen Testlaeufen aber schon.
+
+## SDDM-Dienst aktivieren
+
+Das `displaymanager`-Modul von Calamares richtet zwar `/etc/sddm.conf` mit der Hyprland-Session ein, aktiviert `sddm.service` aber nicht. Deshalb legt `shellprocess-post.conf` den Symlink `/etc/systemd/system/display-manager.service` auf `/usr/lib/systemd/system/sddm.service` an. Ohne diesen Symlink bootet das installierte System nur bis zum Text-Login auf tty1.
