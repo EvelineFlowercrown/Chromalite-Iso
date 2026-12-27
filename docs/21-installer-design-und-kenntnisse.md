@@ -4,6 +4,8 @@ Der Calamares-Installer fragt zwischen Tastatur und Festplattenauswahl zwei weit
 
 Die Auswahl landet im Global Storage von Calamares (`packagechooser_design`, `packagechooser_experience`) und wird von `shellprocess-post` an `scripts/apply-personalization.sh` im Zielsystem uebergeben.
 
+Die drei Design-Optionen zeigen Vorschaubilder aus `branding/chromalite/images/screenshots/` (`chromalite.png`, `windows-like.png`, `custom.png`). Die Dateien werden im Branding-Verzeichnis relativ ueber `screenshot:` referenziert, weil Calamares relative Screenshot-Pfade gegen das Branding-Verzeichnis aufloest. Fuer die Linux-Kenntnisse sind noch keine eigenen Bilder hinterlegt.
+
 ## Design-Auswahl
 
 - `chromalite`: die aktuellen Standardwerte. Keine Aenderung an `~/.config/chromashell/settings.json`; die Shell startet mit oberer Leiste, Tiling und dem bekannten Chromashell-Look.
