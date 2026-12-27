@@ -202,36 +202,56 @@ apply_level() {
 		mark_done v2
 		return 0
 	fi
-	local variant_server=""
-	if variant_available "$level"; then
-		variant_server="${VARIANT_BASE}/hwopt-${level}"
-		log "Varianten-Repo fuer $level erreichbar: $variant_server"
-	else
-		log "Varianten-Repo fuer $level fehlt oder ist nicht erreichbar - Fallback: eigener Paketbau"
-	fi
+	# Von der erkannten Stufe abwaerts passende Varianten-Repos versuchen.
+	# So kann ein vorhandenes hwopt-v3-Release auch auf v4/znver4-CPUs genutzt
+	# werden, wenn fuer die Spitzenstufe (noch) kein Release existiert oder
+	# deren CachyOS-Repo-Umschaltung scheitert.
+	local candidates=""
+	case "$level" in
+		znver4) candidates="znver4 v4 v3" ;;
+		v4) candidates="v4 v3" ;;
+		v3) candidates="v3" ;;
+		*) candidates="$level" ;;
+	esac
+
 	[ -f "$BACKUP" ] || cp -a "$PACMAN_CONF" "$BACKUP"
-	write_repo_block "$level" "$variant_server"
-	log "aktiviere $level-Repos und aktualisiere Pakete ..."
-	if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
-		log "pacman -Syu fehlgeschlagen - stelle pacman.conf wieder her"
+	local candidate variant_server
+	for candidate in $candidates; do
+		variant_server=""
+		if variant_available "$candidate"; then
+			variant_server="${VARIANT_BASE}/hwopt-${candidate}"
+			log "Varianten-Repo fuer $candidate erreichbar: $variant_server"
+		else
+			log "Varianten-Repo fuer $candidate fehlt oder ist nicht erreichbar - Fallback: eigener Paketbau"
+		fi
 		cp -a "$BACKUP" "$PACMAN_CONF"
-		return 1
-	fi
-	if [ -n "$variant_server" ]; then
-		log "installiere eigene Pakete aus dem $level-Varianten-Repo ..."
-		if ! pacman -S --noconfirm --force "${OWN_PACKAGES[@]}" >>"$LOG" 2>&1; then
-			log "Installation der Varianten-Pakete fehlgeschlagen - baue stattdessen nativ"
-			if ! build_own_packages_native "$level"; then
-				return 1
+		write_repo_block "$candidate" "$variant_server"
+		log "aktiviere $candidate-Repos und aktualisiere Pakete ..."
+		if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
+			log "pacman -Syu fuer $candidate fehlgeschlagen - stelle pacman.conf wieder her"
+			tail -n 40 "$LOG" >&2 || true
+			cp -a "$BACKUP" "$PACMAN_CONF"
+			continue
+		fi
+		if [ -n "$variant_server" ]; then
+			log "installiere eigene Pakete aus dem $candidate-Varianten-Repo ..."
+			if pacman -S --noconfirm --force "${OWN_PACKAGES[@]}" >>"$LOG" 2>&1; then
+				mark_done "$candidate"
+				log "Hardware-Optimierung auf $candidate abgeschlossen"
+				return 0
 			fi
+			log "Installation der Varianten-Pakete fehlgeschlagen - baue stattdessen nativ"
 		fi
-	else
-		if ! build_own_packages_native "$level"; then
-			return 1
+		if build_own_packages_native "$candidate"; then
+			mark_done "$candidate"
+			log "Hardware-Optimierung auf $candidate abgeschlossen"
+			return 0
 		fi
-	fi
-	mark_done "$level"
-	log "Hardware-Optimierung auf $level abgeschlossen"
+		log "natives Bauen fuer $candidate fehlgeschlagen"
+		cp -a "$BACKUP" "$PACMAN_CONF"
+	done
+	log "Hardware-Optimierung fehlgeschlagen - Details siehe $LOG"
+	return 1
 }
 
 cmd="${1:-status}"

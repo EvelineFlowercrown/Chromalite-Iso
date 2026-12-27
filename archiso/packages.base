@@ -74,6 +74,10 @@ xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 qt6-wayland
 qt6ct
+qt6-svg
+qt6-virtualkeyboard
+qt6-multimedia-ffmpeg
+qt6-imageformats
 kvantum
 gtk3
 gtk4

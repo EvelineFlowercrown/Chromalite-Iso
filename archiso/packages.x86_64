@@ -124,6 +124,10 @@ psmisc
 python
 python-mutagen
 python-pywalfox
+qt6-imageformats
+qt6-multimedia-ffmpeg
+qt6-svg
+qt6-virtualkeyboard
 qt6-wayland
 qt6ct
 ripgrep
