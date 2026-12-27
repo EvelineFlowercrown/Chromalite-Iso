@@ -89,7 +89,7 @@ write_repo_block() {
 		block="$MARK_BEGIN"
 		if [ -n "$variant_server" ]; then
 			block="$block
-[chromalite-$level]
+[chromalite]
 Server = $variant_server"
 		fi
 		block="$block
