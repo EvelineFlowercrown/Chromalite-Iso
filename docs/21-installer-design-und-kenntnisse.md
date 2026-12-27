@@ -1,12 +1,14 @@
 # Installer: Design und Linux-Kenntnisse
 
-Der Calamares-Installer hat einen eigenen Schritt `Design & experience` zwischen Tastatur und Festplattenauswahl. Die Seite wird als QML-Modul `notesqml@personalize` geladen (`settings.conf`, `modules/personalize.conf`) und nutzt die Branding-Datei `branding/chromalite/chromalite-personalize.qml`. Die Auswahl bleibt im Global Storage von Calamares (`chromalite_design`, `chromalite_knowledge`) und wird von `shellprocess-post` an das Skript `scripts/apply-personalization.sh` im Zielsystem uebergeben.
+Der Calamares-Installer fragt zwischen Tastatur und Festplattenauswahl zwei weitere Dinge ab: das gewuenschte Desktop-Design und die vorhandenen Linux-Kenntnisse. Beide Seiten nutzen das im CachyOS-Calamares enthaltene Modul `packagechooser` (nicht die QML-Variante `packagechooserq` oder `notesqml`: diese Module sind im Paket `cachyos-calamares` nicht enthalten). Die Konfigurationen stehen in `modules/packagechooser_design.conf` und `modules/packagechooser_experience.conf`, eingebunden in `settings.conf` als Instanzen `packagechooser@design` und `packagechooser@experience` mit `method: legacy`.
+
+Die Auswahl landet im Global Storage von Calamares (`packagechooser_design`, `packagechooser_experience`) und wird von `shellprocess-post` an `scripts/apply-personalization.sh` im Zielsystem uebergeben.
 
 ## Design-Auswahl
 
-- `ChromaLite`: die aktuellen Standardwerte. Keine Aenderung an `~/.config/chromashell/settings.json`; die Shell startet mit oberer Leiste, Tiling und dem bekannten Chromashell-Look.
-- `Windows-like`: schreibt `bar_position = bottom`, `windows_float = true` und `windows_bars = true` in `~/.config/chromashell/settings.json`. Die Chromashell-Aufgabenleiste sitzt unten, Fenster starten schwebend und bekommen Fensterleisten mit Minimieren/Maximieren/Schliessen. Vorhandene Schluessel der Datei bleiben erhalten.
-- `Custom`: laesst die Design-Einstellungen auf den ChromaLite-Standards und legt `~/.config/chromalite/custom-firstrun` an. Der Installer haengt an `~/.config/hypr/source/autostart.lua` einen einmaligen Startblock an, der nach dem ersten Login `chromashell-settings` oeffnet und den Merker danach entfernt. So laesst sich die Shell direkt beim ersten Start durchkonfigurieren.
+- `chromalite`: die aktuellen Standardwerte. Keine Aenderung an `~/.config/chromashell/settings.json`; die Shell startet mit oberer Leiste, Tiling und dem bekannten Chromashell-Look.
+- `windows`: schreibt `bar_position = bottom`, `windows_float = true` und `windows_bars = true` in `~/.config/chromashell/settings.json`. Die Chromashell-Aufgabenleiste sitzt unten, Fenster starten schwebend und bekommen Fensterleisten mit Minimieren/Maximieren/Schliessen. Vorhandene Schluessel der Datei bleiben erhalten.
+- `custom`: laesst die Design-Einstellungen auf den ChromaLite-Standards und legt `~/.config/chromalite/custom-firstrun` an. `apply-personalization.sh` haengt an `~/.config/hypr/source/autostart.lua` einen einmaligen Startblock an, der nach dem ersten Login `chromashell-settings` oeffnet und den Merker danach entfernt. So laesst sich die Shell direkt beim ersten Start durchkonfigurieren.
 
 ## Linux-Kenntnisse
 
@@ -44,10 +46,10 @@ Die Windows-Design-Wahl landet zusaetzlich in `~/.config/chromashell/settings.js
 
 ## Testen
 
-Nach einem neuen ISO-Build erscheint die Seite im Installer zwischen Tastatur und Partitionierung. Fuer die Pruefung reichen drei Durchlaeufe mit jeweils frischer Testplatte (`tools/test-iso.sh --reset-disk`):
+Nach einem neuen ISO-Build erscheinen die Seiten im Installer zwischen Tastatur und Partitionierung. Fuer die Pruefung reichen drei Durchlaeufe mit jeweils frischer Testplatte (`tools/test-iso.sh --reset-disk`):
 
 - `ChromaLite` + `Beginner`: nach der Installation existiert nur `install-choices.json`, `settings.json` fehlt.
 - `Windows-like` + `Intermediate`: `bar_position` steht auf `bottom`, `windows_float` und `windows_bars` sind `true`; die Leiste sitzt nach dem ersten Login unten und Fenster haben Leisten.
 - `Custom` + `Advanced`: nach dem ersten Login oeffnet sich einmal `chromashell-settings`; `custom-firstrun` ist danach verschwunden.
 
-Die Funktion ist auf der Installer-Seite so aufgebaut, dass weitere Auswahlschritte spaeter einfach als weitere `notesqml`-Instanz mit eigener QML-Datei ergaenzt werden koennen.
+Die Seiten sind so aufgebaut, dass weitere Auswahlschritte spaeter einfach als weitere `packagechooser`-Instanz mit eigener `.conf` ergaenzt werden koennen.
