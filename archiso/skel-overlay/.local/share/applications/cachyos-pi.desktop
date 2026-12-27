@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Package Installer
+Name[de]=Paket-Installer
+Comment=Install, remove and update software
+Comment[de]=Software installieren, entfernen und aktualisieren
+Exec=chromalite-package-installer %f
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=store;software;app store;apps;packages;package manager;installer;install;applications;repository;
+Keywords[de]=store;software;apps;pakete;paketverwaltung;installieren;repository;
+StartupWMClass=cachyos-pi
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;

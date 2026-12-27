@@ -33,4 +33,6 @@ file_permissions=(
   ["/etc/skel/.local/share/nemo/actions/"]="0:0:755"
   ["/etc/skel/Desktop/chromalite-installer.desktop"]="0:0:755"
   ["/usr/bin/chromalite-installer"]="0:0:755"
+  ["/usr/bin/chromalite-package-installer"]="0:0:755"
+  ["/usr/share/chromalite/pi/"]="0:0:755"
 )

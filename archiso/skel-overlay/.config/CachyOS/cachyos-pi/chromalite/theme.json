@@ -1,0 +1,58 @@
+{
+    "name": "ChromaLite",
+    "hint": "Matches the Chromashell palette",
+    "scrim": "#99000000",
+    "dark": {
+        "window": "#1f0f0d",
+        "sidebar": "#1b0d0b",
+        "surface": "#2d1b19",
+        "surfaceHover": "#392724",
+        "surfaceAlt": "#392523",
+        "border": "#5d3f3b",
+        "text": "#fcdbd6",
+        "textMuted": "#af9490",
+        "accent": "#ffb4aa",
+        "accentHover": "#ffbab1",
+        "accentSoft": "#4c302c",
+        "onAccent": "#690003",
+        "danger": "#ffb4ab",
+        "dangerSoft": "#4c302d",
+        "warning": "#ffb961",
+        "warningSoft": "#4c311e",
+        "arch": "#f17871",
+        "archSoft": "#492421"
+    },
+    "light": {
+        "window": "#fef9f8",
+        "sidebar": "#eee6e5",
+        "surface": "#fffcfc",
+        "surfaceHover": "#fcf1f1",
+        "surfaceAlt": "#fbf1ef",
+        "border": "#c6b8b6",
+        "text": "#231f1e",
+        "textMuted": "#746562",
+        "accent": "#ba1a18",
+        "accentHover": "#a71716",
+        "accentSoft": "#f9dad9",
+        "onAccent": "#ffffff",
+        "danger": "#805a56",
+        "dangerSoft": "#feebe9",
+        "warning": "#73532c",
+        "warningSoft": "#feecda",
+        "arch": "#b83d39",
+        "archSoft": "#fae3e2"
+    },
+    "hero": {
+        "stops": [
+            "#991917",
+            "#db1f1c",
+            "#dd271f"
+        ],
+        "text": "#ffffff",
+        "sub": "#fef6f5",
+        "button": "#fff6f5",
+        "buttonHover": "#ffffff",
+        "ink": "#b51c19",
+        "image": "banner.png"
+    }
+}

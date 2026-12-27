@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Startet den CachyOS-Paketinstaller mit der ChromaLite-Palette aus
+# ~/.config/chromashell/Colors.js. Die theme.json wird bei jedem Start aus
+# der aktuellen Matugen-Palette neu geschrieben (echte Datei, kein Symlink:
+# cachyos-pi lehnt Symlinks fuer Theme-Dateien ab). Die Auswahl des Themes
+# steht in ~/.config/CachyOS/cachyos-pi.conf und bleibt Benutzersache.
+set -euo pipefail
+
+config_root="${XDG_CONFIG_HOME:-$HOME/.config}"
+theme_dir="$config_root/CachyOS/cachyos-pi/chromalite"
+colors="$config_root/chromashell/Colors.js"
+pi_share=/usr/share/chromalite/pi
+
+mkdir -p "$theme_dir"
+python3 "$pi_share/render-theme.py" "$theme_dir" "$colors" "$pi_share/banner.png" || true
+if [ ! -e "$theme_dir/banner.png" ] && [ -f "$pi_share/banner.png" ]; then
+	cp "$pi_share/banner.png" "$theme_dir/banner.png"
+fi
+
+conf="$config_root/CachyOS/cachyos-pi.conf"
+if [ ! -e "$conf" ]; then
+	mkdir -p "$(dirname "$conf")"
+	cp "$pi_share/cachyos-pi.conf" "$conf"
+fi
+
+exec /usr/bin/cachyos-pi "$@"

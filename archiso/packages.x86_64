@@ -19,6 +19,7 @@ cachyos-calamares
 cachyos-hooks
 cachyos-keyring
 cachyos-mirrorlist
+cachyos-packageinstaller
 cachyos-settings
 cava
 chroma-md
