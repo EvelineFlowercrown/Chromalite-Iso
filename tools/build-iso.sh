@@ -89,6 +89,18 @@ fi
 
 cd "$REPO"
 
+# Haengengebliebene Chroot-Mounts aus abgebrochenen Laeufen (proc/sys/dev/...)
+# zuerst loesen; sonst scheitert rm mit "Die Operation ist nicht erlaubt".
+umount_stale() {
+	local dir="$1" target
+	while IFS= read -r target; do
+		[ -n "$target" ] && [ "$target" != "$dir" ] || continue
+		umount "$target" 2>/dev/null || umount -l "$target" 2>/dev/null || true
+	done < <(findmnt -R -n -o TARGET -- "$dir" 2>/dev/null | sort -r)
+}
+trap 'umount_stale "$REPO/work"' EXIT
+umount_stale "$REPO/work"
+
 # mkarchiso legt in work/ Marker-Dateien an (base._make_packages usw.) und
 # ueberspringt jeden Schritt, dessen Marker schon da ist. Ein zweiter Build
 # mit demselben work/-Verzeichnis wuerde deshalb nichts tun und die alte ISO
