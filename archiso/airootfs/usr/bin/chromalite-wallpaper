@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Oeffnet den Waypaper-Wallpaper-Selector und protokolliert Fehler, damit ein
+# stiller GTK-/Startfehler im Zielsystem nachvollziehbar bleibt.
+LOG="$HOME/.cache/chromalite/waypaper.log"
+mkdir -p "$(dirname "$LOG")"
+exec >>"$LOG" 2>&1
+printf '=== %s waypaper start (WAYLAND_DISPLAY=%s XDG_SESSION_TYPE=%s) ===\n' \
+	"$(date '+%Y-%m-%d %H:%M:%S')" "${WAYLAND_DISPLAY:-}" "${XDG_SESSION_TYPE:-}"
+exec /usr/bin/waypaper "$@"

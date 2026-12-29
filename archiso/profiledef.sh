@@ -35,4 +35,5 @@ file_permissions=(
   ["/usr/bin/chromalite-installer"]="0:0:755"
   ["/usr/bin/chromalite-package-installer"]="0:0:755"
   ["/usr/share/chromalite/pi/"]="0:0:755"
+  ["/usr/bin/chromalite-wallpaper"]="0:0:755"
 )
