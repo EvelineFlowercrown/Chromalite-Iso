@@ -15,7 +15,12 @@ theme=/usr/share/sddm/themes/silent
 home="$(getent passwd "$user" | cut -d: -f6)"
 [ -n "$home" ] || home="/home/$user"
 
-install -d -o "$user" -g "$user" "$home/.local/state/sddm"
+# install -d setzt Besitzer nur auf der letzten Verzeichnisstufe; die
+# Zwischenstufen muessen daher einzeln dem Benutzer gehoeren, sonst kann
+# spaeter kein Programm (~/.local/state/waypaper, chromalite) darunter anlegen.
+install -d -m 0755 -o "$user" -g "$user" "$home/.local"
+install -d -m 0755 -o "$user" -g "$user" "$home/.local/state"
+install -d -m 0755 -o "$user" -g "$user" "$home/.local/state/sddm"
 if [ -f "$theme/backgrounds/chromalite-default.jpg" ]; then
 	cp -f "$theme/backgrounds/chromalite-default.jpg" "$home/.local/state/sddm/current.jpg"
 	chown "$user:$user" "$home/.local/state/sddm/current.jpg"
