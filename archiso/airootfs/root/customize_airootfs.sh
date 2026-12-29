@@ -12,3 +12,4 @@
 # mit den CachyOS-Kernen ab und verhindert den fertigen ISO-Build).
 set -euo pipefail
 locale-gen
+fc-cache -f
