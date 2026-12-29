@@ -9,6 +9,7 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/pacman-key --init
 ExecStart=/usr/bin/pacman-key --populate
+ExecStart=/bin/sh -c 'install -d /var/lib/pacman/sync && if [ -d /usr/share/chromalite/pacman-sync ]; then cp -a /usr/share/chromalite/pacman-sync/. /var/lib/pacman/sync/; fi'
 
 [Install]
 WantedBy=multi-user.target

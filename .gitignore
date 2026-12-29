@@ -26,3 +26,5 @@ packages/*/chromacon
 packages/*/chromafetch
 packages/*/chromaupdater-git
 packages/cachyos-packageinstaller/packageinstaller/
+# generierter Paket-DB-Snapshot fuer den Paketinstaller
+archiso/airootfs/usr/share/chromalite/pacman-sync/

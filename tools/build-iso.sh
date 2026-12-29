@@ -84,6 +84,25 @@ PACMAN
 	cat "$REPO/archiso/pacman.conf"
 } > "$REPO/build/pacman.conf"
 
+# Paketdatenbanken fuer den Paketinstaller in Live- und Zielsystem sichern.
+# mkarchiso loescht /var/lib/pacman/sync nach dem Bau; deshalb liegt der
+# Snapshot unter /usr/share/chromalite/pacman-sync und wird beim Start bzw.
+# beim Installieren nach /var/lib/pacman/sync kopiert. Ohne diesen Snapshot
+# zeigt der Paketinstaller nur die lokalen (installierten) Pakete.
+sync_snapshot="$REPO/archiso/airootfs/usr/share/chromalite/pacman-sync"
+rm -rf "$sync_snapshot"
+mkdir -p "$sync_snapshot"
+sync_tmp="$(mktemp -d)"
+mkdir -p "$sync_tmp/db" "$sync_tmp/cache"
+if fakeroot pacman -Sy --noconfirm --config "$REPO/build/pacman.conf" \
+        --dbpath "$sync_tmp/db" --cachedir "$sync_tmp/cache" >/dev/null 2>&1; then
+	cp -a "$sync_tmp/db/sync/"*.db* "$sync_snapshot/" 2>/dev/null || true
+	echo "Paket-DB-Snapshot: $(find "$sync_snapshot" -maxdepth 1 -name '*.db' | wc -l) Datenbanken"
+else
+	echo "WARN: Paket-DB-Snapshot konnte nicht erzeugt werden" >&2
+fi
+rm -rf "$sync_tmp"
+
 exec sudo env CHROMALITE_ROOT_STEP=1 "$REPO/tools/build-iso.sh" --no-sync --no-repo
 fi
 

@@ -15,11 +15,14 @@ makedepends=('base-devel' 'cmake' 'git' 'ninja' 'qt6-tools' 'appstream-qt' 'pacm
 _pi_src="${CHROMALITE_PI_SRC:-https://github.com/CachyOS/packageinstaller.git}"
 _pi_ref="${CHROMALITE_PI_REF:-135d947c1b9000a419880bc9f58d51427461722b}"
 source=("packageinstaller::git+${_pi_src}#commit=${_pi_ref}"
-        "chromalite-branding.patch")
-sha256sums=('SKIP' 'SKIP')
+        "chromalite-branding.patch"
+        "chromalite-icon.png")
+sha256sums=('SKIP' 'SKIP' '3eb8ce2957156b03880b066f08bda6ef58aeb62a9785176898a7c1ce82356ede')
 
 prepare() {
 	patch -Np1 -d "$srcdir/packageinstaller" -i "$srcdir/chromalite-branding.patch"
+	# CachyOS-Logo im QML-Header/Fenster durch das eingefaerbte ChromaLite-Logo ersetzen.
+	cp "$srcdir/chromalite-icon.png" "$srcdir/packageinstaller/icons/cachyos-pi.png"
 }
 
 build() {
