@@ -25,3 +25,4 @@ packages/*/chroma-md
 packages/*/chromacon
 packages/*/chromafetch
 packages/*/chromaupdater-git
+packages/cachyos-packageinstaller/packageinstaller/
