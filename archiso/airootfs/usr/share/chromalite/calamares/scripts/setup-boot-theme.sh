@@ -16,6 +16,19 @@ set_key() {
 	fi
 }
 
-set_key GRUB_THEME '"/usr/share/grub/themes/chromalite/theme.txt"'
+# Theme zusaetzlich direkt unter /boot/grub ablegen: GRUB kann es dann
+# unabhaengig vom /usr-Pfad und vom Chroot-Device zuverlaessig finden.
+theme_src=/usr/share/grub/themes/chromalite
+theme_dst=/boot/grub/themes/chromalite
+theme_path="$theme_dst/theme.txt"
+if [ -d "$theme_src" ]; then
+	install -d /boot/grub/themes
+	rm -rf "$theme_dst"
+	cp -a "$theme_src" "$theme_dst"
+else
+	theme_path="$theme_src/theme.txt"
+fi
+
+set_key GRUB_THEME "\"$theme_path\""
 set_key GRUB_TERMINAL_OUTPUT '"gfxterm"'
 set_key GRUB_GFXMODE '"1920x1080,auto"'

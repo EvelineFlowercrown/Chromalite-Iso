@@ -31,7 +31,12 @@ REPO_DIR="$(cd "$REPO_DIR" && pwd)"
 # fuer spaetere Varianten-Repos kann CHROMALITE_MARCH=x86-64-v3/v4/znver4 und
 # CHROMALITE_REPO_DIR=repo-v3 gesetzt werden.
 CONF="$(mktemp)"
-trap 'rm -f "$CONF"' EXIT
+HYPR_TMP=""
+cleanup() {
+	rm -f "$CONF"
+	[ -n "$HYPR_TMP" ] && rm -rf "$HYPR_TMP"
+}
+trap cleanup EXIT
 cat > "$CONF" <<EOF
 source /etc/makepkg.conf
 for _c in /etc/makepkg.conf.d/*.conf; do [ -r "\$_c" ] && source "\$_c"; done
@@ -39,6 +44,38 @@ CFLAGS="\${CFLAGS//-march=native/-march=$MARCH}"
 CXXFLAGS="\${CXXFLAGS//-march=native/-march=$MARCH}"
 RUSTFLAGS="-C opt-level=3 -C target-cpu=$MARCH"
 EOF
+# hyprbars muss gegen die Hyprland-Header des Ziel-Repos gebaut werden, nicht
+# gegen die zufaellig auf dem Host installierten. Sonst meldet Hyprland beim
+# Laden "Version mismatch (headers ver is not equal to running hyprland ver)".
+prepare_hypr_headers() {
+	local conf="${CHROMALITE_HYPR_PACMAN_CONF:-$REPO/archiso/pacman.conf}"
+	[ -f "$conf" ] || { echo "Hyprland-Header: pacman.conf fehlt: $conf" >&2; return 1; }
+	echo "== Hole Hyprland-Header aus dem Ziel-Repo ($conf)"
+	HYPR_TMP="$(mktemp -d)"
+	mkdir -p "$HYPR_TMP/db" "$HYPR_TMP/cache" "$HYPR_TMP/root"
+	fakeroot pacman -Sy --noconfirm --dbpath "$HYPR_TMP/db" --cachedir "$HYPR_TMP/cache" --config "$conf" >/dev/null
+	fakeroot pacman -Syw --noconfirm --dbpath "$HYPR_TMP/db" --cachedir "$HYPR_TMP/cache" --config "$conf" \
+		hyprland hyprgraphics hyprlang hyprcursor hyprutils aquamarine >/dev/null
+	local pkg
+	shopt -s nullglob
+	for pkg in "$HYPR_TMP/cache"/*.pkg.tar.zst; do
+		bsdtar -xf "$pkg" -C "$HYPR_TMP/root" usr/include usr/share/pkgconfig usr/lib/pkgconfig 2>/dev/null || true
+	done
+	export CHROMALITE_HYPR_HEADERS="$HYPR_TMP/root"
+}
+
+want_hyprbars=0
+if [ "${#ONLY[@]}" -eq 0 ]; then
+	want_hyprbars=1
+else
+	for only in "${ONLY[@]}"; do
+		[ "$only" = "chromashell-hyprbars" ] && want_hyprbars=1
+	done
+fi
+if [ "$want_hyprbars" = 1 ] && [ -z "${CHROMALITE_HYPR_HEADERS:-}" ]; then
+	prepare_hypr_headers
+fi
+
 echo "== Baue fuer $MARCH -> $REPO_DIR"
 built=0
 for pkgdir in "$REPO"/packages/*/; do

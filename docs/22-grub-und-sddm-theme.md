@@ -18,15 +18,17 @@ Das Skript laeuft in `shellprocess-post.conf` nach dem Kopieren von `/etc/skel` 
 
 Das Theme liegt unter `/usr/share/grub/themes/chromalite/` mit `theme.txt`, `background.png` (aus `archiso/grub/splash.png`), DejaVu-Schriften und den Starfield-Pixmaps fuer Menue, Auswahl, Scrollbar und Terminal. Die Farben sind ChromaLite-Cyan `#67e2d5` auf dunklem Hintergrund `#0b1b22`.
 
-`scripts/setup-boot-theme.sh` setzt im Zielsystem in `/etc/default/grub`:
+`scripts/setup-boot-theme.sh` kopiert das Theme zusaetzlich nach `/boot/grub/themes/chromalite` (GRUB findet es dort zuverlaessig unabhaengig vom `/usr`-Pfad) und setzt im Zielsystem in `/etc/default/grub`:
 
 ```
-GRUB_THEME="/usr/share/grub/themes/chromalite/theme.txt"
+GRUB_THEME="/boot/grub/themes/chromalite/theme.txt"
 GRUB_TERMINAL_OUTPUT="gfxterm"
 GRUB_GFXMODE="1920x1080,auto"
 ```
 
-`GRUB_TERMINAL_OUTPUT="gfxterm"` ist noetig, weil Archs `/etc/grub.d/00_header` das Theme nur einbindet, wenn `gfxterm` aktiv ist. Das Skript laeuft in `shellprocess-prepare.conf` vor dem Calamares-`bootloader`-Modul, damit `grub-mkconfig` das Theme bereits in die erzeugte `grub.cfg` aufnimmt.
+`GRUB_TERMINAL_OUTPUT="gfxterm"` ist noetig, weil Archs `/etc/grub.d/00_header` das Theme nur einbindet, wenn `gfxterm` aktiv ist. Das Skript laeuft in `shellprocess-prepare.conf` vor dem Calamares-`bootloader`-Modul und noch einmal in `shellprocess-post.conf` nach dem Bootloader; dort wird `grub-mkconfig -o /boot/grub/grub.cfg` erneut ausgefuehrt, damit der Bootloader-Schritt das Theme nicht ueberschreiben kann.
+
+Das Live-ISO-GRUB-Menue braucht `/boot/grub/fonts/unicode.pf2` (aus `archiso/grub/fonts/unicode.pf2`); ohne diese Schrift scheitert `loadfont` in `archiso/grub/grub.cfg` und das Menue bleibt schwarz-weiss ohne Hintergrundbild.
 
 ## Testen
 

@@ -1,0 +1,319 @@
+diff --git a/i18n/cachyos-pi_de.ts b/i18n/cachyos-pi_de.ts
+index dd708f5..7b6a320 100644
+--- a/i18n/cachyos-pi_de.ts
++++ b/i18n/cachyos-pi_de.ts
+@@ -267,8 +267,8 @@
+     </message>
+     <message>
+         <location filename="../qml/AppImagePage.qml" line="147"/>
+-        <source>Apps you downloaded as a single file. Not checked, not sandboxed and not updated by CachyOS.</source>
+-        <translation>Apps, die du als einzelne Datei heruntergeladen hast. Nicht von CachyOS geprüft, nicht in einer Sandbox und nicht von CachyOS aktualisiert.</translation>
++        <source>Apps you downloaded as a single file. Not checked, not sandboxed and not updated by ChromaLite.</source>
++        <translation>Apps, die du als einzelne Datei heruntergeladen hast. Nicht von ChromaLite geprüft, nicht in einer Sandbox und nicht von ChromaLite aktualisiert.</translation>
+     </message>
+     <message>
+         <location filename="../qml/AppImagePage.qml" line="153"/>
+@@ -828,8 +828,8 @@
+     </message>
+     <message>
+         <location filename="../qml/AurPage.qml" line="40"/>
+-        <source>Community packages, built on your machine. Not reviewed by CachyOS.</source>
+-        <translation>Community-Pakete, gebaut auf deinem Rechner. Nicht von CachyOS geprüft.</translation>
++        <source>Community packages, built on your machine. Not reviewed by ChromaLite.</source>
++        <translation>Community-Pakete, gebaut auf deinem Rechner. Nicht von ChromaLite geprüft.</translation>
+     </message>
+     <message>
+         <location filename="../qml/AurPage.qml" line="46"/>
+@@ -1228,8 +1228,8 @@
+     </message>
+     <message>
+         <location filename="../qml/FlatpakPage.qml" line="57"/>
+-        <source>Sandboxed apps from Flathub. Not packaged by CachyOS.</source>
+-        <translation>Apps in einer Sandbox von Flathub. Nicht von CachyOS paketiert.</translation>
++        <source>Sandboxed apps from Flathub. Not packaged by ChromaLite.</source>
++        <translation>Apps in einer Sandbox von Flathub. Nicht von ChromaLite paketiert.</translation>
+     </message>
+     <message>
+         <location filename="../qml/FlatpakPage.qml" line="63"/>
+@@ -1292,13 +1292,13 @@
+     <name>HomePage</name>
+     <message>
+         <location filename="../qml/HomePage.qml" line="49"/>
+-        <source>Software for CachyOS</source>
+-        <translation>Software für CachyOS</translation>
++        <source>Software for ChromaLite</source>
++        <translation>Software für ChromaLite</translation>
+     </message>
+     <message>
+         <location filename="../qml/HomePage.qml" line="58"/>
+-        <source>Optimised packages from the CachyOS and Arch repositories, plus the AUR when you want it.</source>
+-        <translation>Optimierte Pakete aus den Paketquellen von CachyOS und Arch, dazu das AUR, wenn du es möchtest.</translation>
++        <source>Optimised packages from the ChromaLite and Arch repositories, plus the AUR when you want it.</source>
++        <translation>Optimierte Pakete aus den Paketquellen von ChromaLite und Arch, dazu das AUR, wenn du es möchtest.</translation>
+     </message>
+     <message>
+         <location filename="../qml/HomePage.qml" line="69"/>
+@@ -1337,7 +1337,7 @@
+     </message>
+     <message id="theme.midnight.hint">
+         <source>theme.midnight.hint</source>
+-        <translation>Blauschwarz mit den Farben des CachyOS-Logos</translation>
++        <translation>Blauschwarz mit den Farben des ChromaLite-Logos</translation>
+     </message>
+     <message id="theme.graphite.name">
+         <source>theme.graphite.name</source>
+@@ -1392,13 +1392,13 @@
+     <name>Main</name>
+     <message>
+         <location filename="../qml/Main.qml" line="166"/>
+-        <source>CachyOS Package Installer</source>
+-        <translation>CachyOS Package Installer</translation>
++        <source>ChromaLite Package Installer</source>
++        <translation>ChromaLite Package Installer</translation>
+     </message>
+     <message>
+         <location filename="../qml/Main.qml" line="242"/>
+-        <source>CachyOS</source>
+-        <translation>CachyOS</translation>
++        <source>ChromaLite</source>
++        <translation>ChromaLite</translation>
+     </message>
+     <message>
+         <location filename="../qml/Main.qml" line="248"/>
+@@ -1525,8 +1525,8 @@
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="138"/>
+-        <source>Build recipes written by the community. They are not reviewed by CachyOS, are built on your machine and can run any code while doing so, so read the PKGBUILD before installing.</source>
+-        <translation>Bauanleitungen aus der Community. Sie werden nicht von CachyOS geprüft, auf deinem Rechner gebaut und können dabei beliebigen Code ausführen. Lies daher das PKGBUILD, bevor du installierst.</translation>
++        <source>Build recipes written by the community. They are not reviewed by ChromaLite, are built on your machine and can run any code while doing so, so read the PKGBUILD before installing.</source>
++        <translation>Bauanleitungen aus der Community. Sie werden nicht von ChromaLite geprüft, auf deinem Rechner gebaut und können dabei beliebigen Code ausführen. Lies daher das PKGBUILD, bevor du installierst.</translation>
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="139"/>
+@@ -1540,8 +1540,8 @@
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="147"/>
+-        <source>Sandboxed apps from Flathub and other Flatpak remotes. They are packaged by their developers or the Flathub community, not by CachyOS, and bring their own libraries.</source>
+-        <translation>Apps in einer Sandbox von Flathub und anderen Flatpak-Quellen. Sie werden von ihren Entwicklern oder der Flathub-Community paketiert, nicht von CachyOS, und bringen ihre eigenen Bibliotheken mit.</translation>
++        <source>Sandboxed apps from Flathub and other Flatpak remotes. They are packaged by their developers or the Flathub community, not by ChromaLite, and bring their own libraries.</source>
++        <translation>Apps in einer Sandbox von Flathub und anderen Flatpak-Quellen. Sie werden von ihren Entwicklern oder der Flathub-Community paketiert, nicht von ChromaLite, und bringen ihre eigenen Bibliotheken mit.</translation>
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="149"/>
+@@ -1570,8 +1570,8 @@
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="171"/>
+-        <source>Packages are downloaded from the first mirror that answers. Ranking measures the Arch and CachyOS mirrors from your connection and rewrites the mirror lists to prefer the fast ones. Worth doing when downloads are slow or fail.</source>
+-        <translation>Pakete werden vom ersten Spiegelserver heruntergeladen, der antwortet. Die Bewertung misst die Arch- und CachyOS-Spiegelserver von deiner Verbindung aus und schreibt die Spiegellisten so neu, dass die schnellen bevorzugt werden. Lohnt sich, wenn Downloads langsam sind oder fehlschlagen.</translation>
++        <source>Packages are downloaded from the first mirror that answers. Ranking measures the Arch and ChromaLite mirrors from your connection and rewrites the mirror lists to prefer the fast ones. Worth doing when downloads are slow or fail.</source>
++        <translation>Pakete werden vom ersten Spiegelserver heruntergeladen, der antwortet. Die Bewertung misst die Arch- und ChromaLite-Spiegelserver von deiner Verbindung aus und schreibt die Spiegellisten so neu, dass die schnellen bevorzugt werden. Lohnt sich, wenn Downloads langsam sind oder fehlschlagen.</translation>
+     </message>
+     <message>
+         <location filename="../qml/SettingsPage.qml" line="172"/>
+@@ -1593,8 +1593,8 @@
+     <name>SourceBadge</name>
+     <message>
+         <location filename="../qml/SourceBadge.qml" line="9"/>
+-        <source>CachyOS</source>
+-        <translation>CachyOS</translation>
++        <source>ChromaLite</source>
++        <translation>ChromaLite</translation>
+     </message>
+     <message>
+         <location filename="../qml/SourceBadge.qml" line="10"/>
+@@ -1694,8 +1694,8 @@
+     </message>
+     <message>
+         <location filename="../src/transaction.cpp" line="104"/>
+-        <source>The download speed of the Arch and CachyOS mirrors will be measured and the mirror lists rewritten to prefer the fast ones. This takes a minute or two; a copy of the current lists is kept until the next ranking.</source>
+-        <translation>Die Download-Geschwindigkeit der Arch- und CachyOS-Spiegelserver wird gemessen, und die Spiegellisten werden so neu geschrieben, dass die schnellen bevorzugt werden. Das dauert ein bis zwei Minuten; eine Kopie der aktuellen Listen wird bis zur nächsten Bewertung aufbewahrt.</translation>
++        <source>The download speed of the Arch and ChromaLite mirrors will be measured and the mirror lists rewritten to prefer the fast ones. This takes a minute or two; a copy of the current lists is kept until the next ranking.</source>
++        <translation>Die Download-Geschwindigkeit der Arch- und ChromaLite-Spiegelserver wird gemessen, und die Spiegellisten werden so neu geschrieben, dass die schnellen bevorzugt werden. Das dauert ein bis zwei Minuten; eine Kopie der aktuellen Listen wird bis zur nächsten Bewertung aufbewahrt.</translation>
+     </message>
+     <message>
+         <location filename="../src/transaction.cpp" line="107"/>
+@@ -1829,8 +1829,8 @@ Der Vorgang ist fehlgeschlagen (Exit-Code %1).
+     </message>
+     <message>
+         <location filename="../qml/TransactionDialog.qml" line="110"/>
+-        <source>The update notices could not be checked. If CachyOS published one, it will only appear in the details of this update.</source>
+-        <translation>Die Aktualisierungshinweise konnten nicht geprüft werden. Falls CachyOS einen veröffentlicht hat, erscheint er nur in den Details dieser Aktualisierung.</translation>
++        <source>The update notices could not be checked. If ChromaLite published one, it will only appear in the details of this update.</source>
++        <translation>Die Aktualisierungshinweise konnten nicht geprüft werden. Falls ChromaLite einen veröffentlicht hat, erscheint er nur in den Details dieser Aktualisierung.</translation>
+     </message>
+     <message>
+         <location filename="../qml/TransactionDialog.qml" line="195"/>
+diff --git a/qml/AppImagePage.qml b/qml/AppImagePage.qml
+index 4751aa9..944a01b 100644
+--- a/qml/AppImagePage.qml
++++ b/qml/AppImagePage.qml
+@@ -144,7 +144,7 @@ Item {
+         id: pageHeader
+         visible: root.ready
+         title: qsTr("AppImage")
+-        subtitle: qsTr("Apps you downloaded as a single file. Not checked, not sandboxed and not updated by CachyOS.")
++        subtitle: qsTr("Apps you downloaded as a single file. Not checked, not sandboxed and not updated by ChromaLite.")
+         actions: [
+             PillButton {
+                 visible: root.client.tracking
+diff --git a/qml/AurPage.qml b/qml/AurPage.qml
+index b2a9542..eb4a2bc 100644
+--- a/qml/AurPage.qml
++++ b/qml/AurPage.qml
+@@ -39,7 +39,7 @@ Item {
+         id: pageHeader
+         visible: Backend.aurEnabled
+         title: qsTr("AUR")
+-        subtitle: qsTr("Community packages, built on your machine. Not reviewed by CachyOS.")
++        subtitle: qsTr("Community packages, built on your machine. Not reviewed by ChromaLite.")
+         actions: [
+             PillButton {
+                 visible: list.count > 0
+diff --git a/qml/FlatpakPage.qml b/qml/FlatpakPage.qml
+index ceb65d9..f773920 100644
+--- a/qml/FlatpakPage.qml
++++ b/qml/FlatpakPage.qml
+@@ -54,7 +54,7 @@ Item {
+         id: pageHeader
+         visible: root.ready
+         title: qsTr("Flatpak")
+-        subtitle: qsTr("Sandboxed apps from Flathub. Not packaged by CachyOS.")
++        subtitle: qsTr("Sandboxed apps from Flathub. Not packaged by ChromaLite.")
+ 
+         UpdatesBanner {
+             visible: !root.searching && count > 0
+diff --git a/qml/HomePage.qml b/qml/HomePage.qml
+index 667cd9a..140fb54 100644
+--- a/qml/HomePage.qml
++++ b/qml/HomePage.qml
+@@ -66,7 +66,7 @@ ScrollPage {
+ 
+             PlainText {
+                 width: heroText.width
+-                text: qsTr("Software for CachyOS")
++                text: qsTr("Software for ChromaLite")
+                 color: Look.heroText
+                 font.pixelSize: Look.fontHero
+                 font.weight: Font.Bold
+@@ -75,7 +75,7 @@ ScrollPage {
+ 
+             PlainText {
+                 width: heroText.width
+-                text: qsTr("Optimised packages from the CachyOS and Arch repositories, plus the AUR when you want it.")
++                text: qsTr("Optimised packages from the ChromaLite and Arch repositories, plus the AUR when you want it.")
+                 color: Look.heroSub
+                 font.pixelSize: Look.fontLead
+                 wrapMode: Text.WordWrap
+@@ -123,7 +123,7 @@ ScrollPage {
+         text: Backend.error
+     }
+ 
+-    // CachyOS picks, one shelf per section of pkglist.yaml
++    // ChromaLite picks, one shelf per section of pkglist.yaml
+     Repeater {
+         model: Backend.curated
+ 
+diff --git a/qml/Main.qml b/qml/Main.qml
+index 35e93b7..7795f7f 100644
+--- a/qml/Main.qml
++++ b/qml/Main.qml
+@@ -172,7 +172,7 @@ ApplicationWindow {
+     minimumWidth: 760
+     minimumHeight: 520
+     visible: true
+-    title: qsTr("CachyOS Package Installer")
++    title: qsTr("ChromaLite Package Installer")
+     color: Look.windowClear
+ 
+     // Keep the content background out from under the translucent sidebar.
+@@ -258,7 +258,7 @@ ApplicationWindow {
+                     anchors.verticalCenter: brand.verticalCenter
+ 
+                     PlainText {
+-                        text: qsTr("CachyOS")
++                        text: qsTr("ChromaLite")
+                         font.pixelSize: Look.fontTitle
+                         font.weight: Font.Bold
+                     }
+diff --git a/qml/SettingsPage.qml b/qml/SettingsPage.qml
+index 53a0b7c..c205d85 100644
+--- a/qml/SettingsPage.qml
++++ b/qml/SettingsPage.qml
+@@ -238,7 +238,7 @@ ScrollPage {
+         ToggleCard {
+             width: sources.width
+             title: qsTr("Arch User Repository (AUR)")
+-            description: qsTr("Build recipes written by the community. They are not reviewed by CachyOS, are built on your machine and can run any code while doing so, so read the PKGBUILD before installing.")
++            description: qsTr("Build recipes written by the community. They are not reviewed by ChromaLite, are built on your machine and can run any code while doing so, so read the PKGBUILD before installing.")
+             warning: Backend.paruAvailable ? "" : qsTr("Building AUR packages needs “paru”, which is not installed. You can still search and review packages.")
+             active: Backend.aurEnabled
+             onToggled: Backend.aurEnabled = !Backend.aurEnabled
+@@ -247,7 +247,7 @@ ScrollPage {
+         ToggleCard {
+             width: sources.width
+             title: qsTr("Flatpak")
+-            description: qsTr("Sandboxed apps from Flathub and other Flatpak remotes. They are packaged by their developers or the Flathub community, not by CachyOS, and bring their own libraries.")
++            description: qsTr("Sandboxed apps from Flathub and other Flatpak remotes. They are packaged by their developers or the Flathub community, not by ChromaLite, and bring their own libraries.")
+             warning: Backend.flatpakEnabled && !Backend.flatpak.loading && !Backend.flatpak.available
+                 ? qsTr("Flatpak is not installed. You can install it from the Flatpak page.") : ""
+             active: Backend.flatpakEnabled
+@@ -271,7 +271,7 @@ ScrollPage {
+         SettingCard {
+             width: mirrors.width
+             title: qsTr("Rank the mirrors by speed")
+-            description: qsTr("Packages are downloaded from the first mirror that answers. Ranking measures the Arch and CachyOS mirrors from your connection and rewrites the mirror lists to prefer the fast ones. Worth doing when downloads are slow or fail.")
++            description: qsTr("Packages are downloaded from the first mirror that answers. Ranking measures the Arch and ChromaLite mirrors from your connection and rewrites the mirror lists to prefer the fast ones. Worth doing when downloads are slow or fail.")
+             warning: Backend.canRateMirrors ? "" : qsTr("Ranking needs the “cachyos-rate-mirrors” package, which is not installed.")
+ 
+             PillButton {
+diff --git a/qml/SourceBadge.qml b/qml/SourceBadge.qml
+index 846bd85..8935ddd 100644
+--- a/qml/SourceBadge.qml
++++ b/qml/SourceBadge.qml
+@@ -6,7 +6,7 @@ Pill {
+ 
+     text: {
+         switch (source) {
+-        case "cachyos": return qsTr("CachyOS");
++        case "cachyos": return qsTr("ChromaLite");
+         case "arch": return qsTr("Arch");
+         case "aur": return qsTr("AUR");
+         case "flatpak": return qsTr("Flatpak");
+diff --git a/qml/TransactionDialog.qml b/qml/TransactionDialog.qml
+index aa83b67..bd3ad3f 100644
+--- a/qml/TransactionDialog.qml
++++ b/qml/TransactionDialog.qml
+@@ -269,7 +269,7 @@ Dialog {
+                 Notice {
+                     visible: !root.awaitsNotice && Backend.updateNotice.failed
+                     width: confirm.width
+-                    text: qsTr("The update notices could not be checked. If CachyOS published one, it will only appear in the details of this update.")
++                    text: qsTr("The update notices could not be checked. If ChromaLite published one, it will only appear in the details of this update.")
+                 }
+             }
+ 
+diff --git a/src/graphics.cpp b/src/graphics.cpp
+index 147a468..51543d6 100644
+--- a/src/graphics.cpp
++++ b/src/graphics.cpp
+@@ -3,7 +3,7 @@
+ 
+ #include <QQuickWindow>
+ 
+-#if QT_CONFIG(vulkan)
++#if QT_CONFIG(vulkan) && __has_include(<vulkan/vulkan.h>)
+ #include <QVulkanFunctions>
+ #include <QVulkanInstance>
+ #endif
+@@ -39,7 +39,7 @@ bool isGnomeSession() {
+ }
+ 
+ bool hasVulkanGpu() {
+-#if QT_CONFIG(vulkan)
++#if QT_CONFIG(vulkan) && __has_include(<vulkan/vulkan.h>)
+     // QML has no fallback of its own once render is enforced,
+     // so ask check if it's valid at all.
+     QVulkanInstance instance;

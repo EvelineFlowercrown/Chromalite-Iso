@@ -1,0 +1,35 @@
+# CachyOS-Paketinstaller mit ChromaLite-Branding im QML (QML-Strings und
+# deutsche Uebersetzungen). Baut das unveraenderte Upstream-Projekt aus dem
+# Quell-Repo und legt den kleinen Patch in prepare() an.
+pkgname=cachyos-packageinstaller
+pkgver=2.1.0
+pkgrel=2
+pkgdesc="Small app store for CachyOS: install, remove and update packages, with AUR support (ChromaLite branding)"
+arch=('x86_64')
+options=('!lto')
+url="https://github.com/CachyOS/packageinstaller"
+license=('GPL-3.0-or-later')
+depends=('appstream-qt' 'archlinux-appstream-data' 'glibc' 'hicolor-icon-theme' 'kimageformats' 'libelf' 'libgcc' 'libgcc_s.so=1-64' 'libjxl' 'libstdc++' 'libstdc++.so=6-64' 'pacman' 'libalpm.so=16-64' 'polkit' 'qt6-base' 'qt6-declarative')
+makedepends=('base-devel' 'cmake' 'git' 'ninja' 'qt6-tools' 'appstream-qt' 'pacman' 'elfutils')
+
+_pi_src="${CHROMALITE_PI_SRC:-https://github.com/CachyOS/packageinstaller.git}"
+_pi_ref="${CHROMALITE_PI_REF:-135d947c1b9000a419880bc9f58d51427461722b}"
+source=("packageinstaller::git+${_pi_src}#commit=${_pi_ref}"
+        "chromalite-branding.patch")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+	patch -Np1 -d "$srcdir/packageinstaller" -i "$srcdir/chromalite-branding.patch"
+}
+
+build() {
+	cmake -S "$srcdir/packageinstaller" -B "$srcdir/build" -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_TESTING=OFF
+	cmake --build "$srcdir/build"
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

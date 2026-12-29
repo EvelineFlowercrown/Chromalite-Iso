@@ -28,6 +28,12 @@ Matugen-Palette wie die Chromashell erzeugt wird.
 - `archiso/packages.base` und `archiso/packages.x86_64` enthalten
   `cachyos-packageinstaller`; `archiso/profiledef.sh` setzt die
   Ausfuehrungsrechte fuer Wrapper und Theme-Verzeichnis.
+- `packages/cachyos-packageinstaller/` baut denselben Upstream-Stand mit einem
+  kleinen QML-Patch (`chromalite-branding.patch`): sichtbare Texte,
+  Fenstertitel und Quellen-Abzeichen sagen ChromaLite statt CachyOS, die
+  deutsche Uebersetzung ist angepasst. Das Paket liegt als `2.1.0-2` im
+  lokalen Repo und gewinnt durch die Reihenfolge von `[chromalite]` gegen
+  das CachyOS-Original.
 
 ## Verhalten
 

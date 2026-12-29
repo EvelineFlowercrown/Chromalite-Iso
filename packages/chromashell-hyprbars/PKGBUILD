@@ -25,7 +25,15 @@ prepare() {
 }
 
 build() {
-	make -B -C "$srcdir/hyprland-plugins/hyprbars"
+	# Gegen die Header des Zielsystems bauen: die Pruefsumme des Plugins
+	# (__hyprland_api_get_hash) haengt an den Upstream-Versionen von Hyprland
+	# und hyprgraphics. Der Host kann aeltere Pakete haben als das ISO-Repo.
+	local cxxflags="${CXXFLAGS:-} -shared -fPIC -std=c++2b -Wno-c++11-narrowing"
+	if [ -n "${CHROMALITE_HYPR_HEADERS:-}" ]; then
+		local inc="${CHROMALITE_HYPR_HEADERS}/usr/include"
+		cxxflags="$cxxflags -I$inc -I$inc/hyprland -I$inc/hyprland/src -I$inc/hyprland/protocols -I$inc/hyprgraphics"
+	fi
+	make -B -C "$srcdir/hyprland-plugins/hyprbars" CXXFLAGS="$cxxflags"
 }
 
 package() {
