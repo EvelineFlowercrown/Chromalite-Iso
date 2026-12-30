@@ -1,0 +1,15 @@
+[Unit]
+Description=ChromaLite GPU driver setup (NVIDIA)
+After=chromalite-hwopt.service
+ConditionPathExists=!/var/lib/chromalite/gpuopt.done
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/chromalite-gpu --auto
+TimeoutStartSec=1800
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

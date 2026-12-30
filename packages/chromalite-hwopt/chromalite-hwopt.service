@@ -4,7 +4,9 @@ ConditionPathExists=!/var/lib/chromalite/hwopt.done
 ConditionPathExists=!/run/archiso
 
 [Service]
-Type=simple
+# oneshot, damit chromalite-gpuopt.service (After=) erst nach Abschluss der
+# CPU-Repo-Umschaltung startet und nicht parallel pacman aufruft.
+Type=oneshot
 ExecStart=/usr/bin/chromalite-hwopt --auto
 TimeoutStartSec=3600
 StandardOutput=journal

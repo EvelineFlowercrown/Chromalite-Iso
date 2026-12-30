@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+# ChromaLite GPU-Treiber-Setup (insbesondere NVIDIA).
+#
+# Befehle:
+#   chromalite-gpu configure [--no-grub]
+#       Erkennt eine NVIDIA-GPU (PCI Vendor 10de, Display-Klasse 0300/0302/0380)
+#       und setzt nvidia_drm.modeset=1 in /etc/default/grub sowie eine
+#       modprobe.d-Datei. Wird im Calamares-Post vor grub-mkconfig aufgerufen.
+#   chromalite-gpu --auto
+#       Einmaliger First-Boot-Dienst (chromalite-gpuopt.service). Installiert
+#       fuer NVIDIA-GPUs den passenden CachyOS-Treiber ueber chwd und setzt
+#       danach die Kernel-Optionen. Ohne NVIDIA wird nur ein Marker gesetzt.
+#   chromalite-gpu status
+#       Zeigt erkannte NVIDIA-Geraete, installierte Treiberpakete, Marker und
+#       Kernel-Option.
+set -euo pipefail
+
+STATE_DIR=/var/lib/chromalite
+DONE_FILE="$STATE_DIR/gpuopt.done"
+LOG="${CHROMALITE_GPU_LOG:-/var/log/chromalite-gpu.log}"
+PCI_SYSFS="${CHROMALITE_PCI_SYSFS:-/sys/bus/pci/devices}"
+ROOT="${CHROMALITE_ROOT:-}"
+ROOT_GRUB_DEFAULT="${ROOT}/etc/default/grub"
+ROOT_MODPROBE="${ROOT}/etc/modprobe.d/chromalite-nvidia.conf"
+ROOT_KERNEL_CMDLINE="${ROOT}/etc/kernel/cmdline"
+NVIDIA_KPARAM="nvidia_drm.modeset=1"
+
+log() {
+	mkdir -p "$(dirname "$LOG")" 2>/dev/null || true
+	printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG" >&2
+}
+
+# Listet PCI-Adressen von NVIDIA-Grafikkarten (VGA/3D/Display-Controller).
+nvidia_devices() {
+	local dev vendor class
+	for dev in "$PCI_SYSFS"/*; do
+		[ -r "$dev/vendor" ] || continue
+		[ -r "$dev/class" ] || continue
+		vendor="$(cat "$dev/vendor" 2>/dev/null || true)"
+		class="$(cat "$dev/class" 2>/dev/null || true)"
+		[ "$vendor" = "0x10de" ] || continue
+		case "$class" in
+		0x0300*|0x0302*|0x0380*) printf '%s\n' "$(basename "$dev")" ;;
+		esac
+	done
+}
+
+# Liefert die eindeutigen PCI-Klassen (0300/0302/0380) der NVIDIA-Geraete.
+nvidia_classes() {
+	local dev vendor class id
+	for dev in "$PCI_SYSFS"/*; do
+		[ -r "$dev/vendor" ] || continue
+		[ -r "$dev/class" ] || continue
+		vendor="$(cat "$dev/vendor" 2>/dev/null || true)"
+		class="$(cat "$dev/class" 2>/dev/null || true)"
+		[ "$vendor" = "0x10de" ] || continue
+		case "$class" in
+		0x0300*|0x0302*|0x0380*)
+			id="${class#0x}"
+			printf '%s\n' "${id:0:4}"
+			;;
+		esac
+	done | sort -u
+}
+
+add_grub_kernel_param() {
+	local file="$ROOT_GRUB_DEFAULT"
+	[ -f "$file" ] || return 0
+	python3 - "$file" "$NVIDIA_KPARAM" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+param = sys.argv[2]
+text = path.read_text()
+out = []
+found = False
+for line in text.splitlines():
+    if re.match(r"^\s*GRUB_CMDLINE_LINUX_DEFAULT=", line):
+        found = True
+        key, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            quote = value[0]
+            inner = value[1:-1]
+        else:
+            quote = '"'
+            inner = value.strip("\"'")
+        tokens = inner.split()
+        if param not in tokens:
+            tokens.append(param)
+        out.append(f"{key.strip()}={quote}{' '.join(tokens)}{quote}")
+    else:
+        out.append(line)
+if not found:
+    out.append(f'GRUB_CMDLINE_LINUX_DEFAULT="{param}"')
+path.write_text("\n".join(out) + ("\n" if text.endswith("\n") or not text else ""))
+PY
+}
+
+add_kernel_cmdline_param() {
+	local file="$ROOT_KERNEL_CMDLINE"
+	[ -f "$file" ] || return 0
+	local content
+	content="$(cat "$file")"
+	case " $content " in
+	*" $NVIDIA_KPARAM "*) ;;
+	*) printf '%s\n' "${content% } $NVIDIA_KPARAM" > "$file" ;;
+	esac
+}
+
+write_modprobe_conf() {
+	local file="$ROOT_MODPROBE"
+	mkdir -p "$(dirname "$file")"
+	cat > "$file" <<'EOF'
+# ChromaLite: NVIDIA DRM/KMS fuer Wayland/Hyprland und Framebuffer.
+options nvidia_drm modeset=1
+EOF
+}
+
+configure_gpu() {
+	local no_grub="${1:-0}"
+	local devices
+	devices="$(nvidia_devices | tr '\n' ' ')"
+	if [ -z "${devices// /}" ]; then
+		log "keine NVIDIA-GPU erkannt - keine NVIDIA-Treiberkonfiguration noetig"
+		return 0
+	fi
+	log "NVIDIA-GPU erkannt: $devices"
+	mkdir -p "$(dirname "$ROOT_GRUB_DEFAULT")" "$(dirname "$ROOT_MODPROBE")"
+	add_grub_kernel_param
+	add_kernel_cmdline_param
+	write_modprobe_conf
+	if [ "$no_grub" != 1 ] && [ -z "$ROOT" ] && command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ]; then
+		log "baue GRUB-Konfiguration neu (nvidia_drm.modeset=1)"
+		grub-mkconfig -o /boot/grub/grub.cfg >>"$LOG" 2>&1 || log "WARN: grub-mkconfig fehlgeschlagen"
+	fi
+	return 0
+}
+
+wait_for_network() {
+	local attempt=0
+	while ! curl -fsS --max-time 5 -o /dev/null https://mirror.cachyos.org/ 2>/dev/null; do
+		attempt=$((attempt + 1))
+		if [ "$attempt" -ge 12 ]; then
+			return 1
+		fi
+		sleep 5
+	done
+	return 0
+}
+
+auto_setup() {
+	if [ -d /run/archiso ]; then
+		log "Livesystem erkannt - GPU-Setup wird nicht ausgefuehrt"
+		return 0
+	fi
+	if [ "$(id -u)" -ne 0 ]; then
+		echo "chromalite-gpu --auto braucht root (sudo)." >&2
+		return 1
+	fi
+	if [ -f "$DONE_FILE" ]; then
+		return 0
+	fi
+
+	local devices
+	devices="$(nvidia_devices | tr '\n' ' ')"
+	if [ -z "${devices// /}" ]; then
+		log "keine NVIDIA-GPU erkannt - GPU-Setup uebersprungen"
+		mkdir -p "$STATE_DIR"
+		printf 'none\n' > "$DONE_FILE"
+		return 0
+	fi
+	log "NVIDIA-GPU erkannt: $devices"
+
+	if ! wait_for_network; then
+		log "kein Netz - GPU-Setup wird beim naechsten Boot erneut versucht"
+		return 0
+	fi
+
+	if ! command -v chwd >/dev/null 2>&1; then
+		log "chwd fehlt - GPU-Setup abgebrochen"
+		return 1
+	fi
+
+	# CachyOS' aktuelles chwd kennt kein 390xx-Profil mehr. Falls die alten
+	# Userspace-Pakete durch den frueheren Steam/Multilib-Provider-Bug
+	# installiert wurden, vor der Treiberinstallation entfernen.
+	local pkg
+	for pkg in nvidia-390xx-utils lib32-nvidia-390xx-utils; do
+		if pacman -Q "$pkg" >/dev/null 2>&1; then
+			log "entferne unpassendes NVIDIA-Legacy-Paket $pkg"
+			pacman -Rdd --noconfirm "$pkg" >>"$LOG" 2>&1 || log "WARN: konnte $pkg nicht entfernen"
+		fi
+	done
+
+	log "aktualisiere Paketdatenbank/System (pacman -Syu) ..."
+	if ! pacman -Syu --noconfirm >>"$LOG" 2>&1; then
+		log "pacman -Syu fehlgeschlagen - GPU-Setup wird beim naechsten Boot erneut versucht"
+		return 1
+	fi
+
+	local class
+	for class in $(nvidia_classes); do
+		log "chwd --autoconfigure $class"
+		if ! chwd --autoconfigure "$class" >>"$LOG" 2>&1; then
+			log "chwd --autoconfigure $class fehlgeschlagen"
+			return 1
+		fi
+	done
+
+	if ! configure_gpu 0; then
+		log "Kernel-Optionen konnten nicht gesetzt werden"
+		return 1
+	fi
+
+	mkdir -p "$STATE_DIR"
+	printf 'nvidia: %s\n' "$devices" > "$DONE_FILE"
+	log "GPU-Setup abgeschlossen (NVIDIA). Ein Neustart wird empfohlen."
+}
+
+show_status() {
+	local devices
+	devices="$(nvidia_devices)"
+	echo "NVIDIA-Geraete:"
+	if [ -n "$devices" ]; then
+		printf '  %s\n' $devices
+	else
+		echo "  (keine)"
+	fi
+	echo "GPU-Setup-Marker: $(cat "$DONE_FILE" 2>/dev/null || echo '(nicht gesetzt)')"
+	local kparam
+	kparam="$(grep -h "$NVIDIA_KPARAM" "$ROOT_GRUB_DEFAULT" "$ROOT_KERNEL_CMDLINE" 2>/dev/null | head -1 || true)"
+	echo "Kernel-Option: ${kparam:-(nicht gesetzt)}"
+	echo "modprobe.d: $([ -f "$ROOT_MODPROBE" ] && echo "$ROOT_MODPROBE" || echo '(fehlt)')"
+	echo "Installierte NVIDIA-Pakete:"
+	local pkgs
+	pkgs="$(pacman -Qq 2>/dev/null | grep -E '^(nvidia|lib32-nvidia|linux-cachyos.*nvidia)' || true)"
+	if [ -n "$pkgs" ]; then
+		printf '  %s\n' $pkgs
+	else
+		echo "  (keine)"
+	fi
+}
+
+cmd="${1:-}"
+shift || true
+case "$cmd" in
+	configure|--configure)
+		no_grub=0
+		while [ "$#" -gt 0 ]; do
+			case "$1" in
+				--no-grub) no_grub=1 ;;
+				*) echo "unbekannte Option: $1" >&2; exit 2 ;;
+			esac
+			shift
+		done
+		configure_gpu "$no_grub"
+		;;
+	--auto|auto)
+		auto_setup
+		;;
+	status|--status)
+		show_status
+		;;
+	-h|--help|"")
+		cat <<'USAGE'
+chromalite-gpu configure [--no-grub]
+chromalite-gpu --auto    (systemd, einmalig beim ersten Start)
+chromalite-gpu status
+USAGE
+		[ -n "$cmd" ] || exit 2
+		;;
+	*)
+		echo "unbekannter Befehl: $cmd" >&2
+		exit 2
+		;;
+esac

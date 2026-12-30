@@ -1,17 +1,20 @@
 pkgname=chromalite-hwopt
 pkgver=1
-pkgrel=1
-pkgdesc="Hardware-Optimierer: schaltet nach der Installation auf die passenden CachyOS-Repo-Varianten um"
+pkgrel=2
+pkgdesc="Hardware-Optimierer: schaltet nach der Installation auf die passenden CachyOS-Repo-Varianten um und richtet NVIDIA-Treiber ein"
 arch=('any')
 url="https://github.com/EvelineFlowercrown/Chromalite-Iso"
 license=('GPL-3.0-or-later')
-depends=('bash' 'coreutils' 'grep' 'sed' 'pacman' 'curl' 'python' 'iproute2')
-source=('chromalite-hwopt' 'chromalite-hwopt.service')
-sha256sums=('SKIP' 'SKIP')
+depends=('bash' 'coreutils' 'grep' 'sed' 'pacman' 'curl' 'python' 'iproute2' 'chwd')
+source=('chromalite-hwopt' 'chromalite-hwopt.service' 'chromalite-gpu' 'chromalite-gpuopt.service')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
 	install -Dm755 "$srcdir/chromalite-hwopt" "$pkgdir/usr/bin/chromalite-hwopt"
+	install -Dm755 "$srcdir/chromalite-gpu" "$pkgdir/usr/bin/chromalite-gpu"
 	install -Dm644 "$srcdir/chromalite-hwopt.service" "$pkgdir/usr/lib/systemd/system/chromalite-hwopt.service"
+	install -Dm644 "$srcdir/chromalite-gpuopt.service" "$pkgdir/usr/lib/systemd/system/chromalite-gpuopt.service"
 	install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
 	ln -s ../chromalite-hwopt.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/chromalite-hwopt.service"
+	ln -s ../chromalite-gpuopt.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/chromalite-gpuopt.service"
 }

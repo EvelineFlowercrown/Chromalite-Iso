@@ -37,6 +37,15 @@ mkinitcpio-nfs-utils
 mesa
 vulkan-radeon
 vulkan-intel
+# 32-Bit-Grafik fuer Multilib/Steam: ohne diese Pakete waehlt pacman fuer die
+# virtuellen Abhaengigkeiten lib32-libgl/lib32-vulkan-driver den ersten
+# Provider aus dem Repo - auf CachyOS ist das lib32-nvidia-390xx-utils
+# (Kepler-Treiber 390), der auf aktuellen NVIDIA-Karten nicht funktioniert und
+# nouveau blockiert. Mit Mesa sind die virtuellen Abhaengigkeiten bereits
+# erfuellt; NVIDIA-Systeme installieren lib32-nvidia-utils explizit ueber chwd.
+lib32-mesa
+lib32-vulkan-radeon
+lib32-vulkan-intel
 plymouth
 
 # --- CachyOS -----------------------------------------------------------
