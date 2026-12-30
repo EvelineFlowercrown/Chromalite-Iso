@@ -37,6 +37,7 @@ cmatrix
 cpupower
 cryptsetup
 curl
+desktop-file-utils
 dmidecode
 dosfstools
 e2fsprogs

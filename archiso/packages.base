@@ -26,6 +26,7 @@ sudo
 polkit
 xdg-user-dirs
 xdg-utils
+desktop-file-utils
 
 # --- Kernel und Firmware ----------------------------------------------
 linux-firmware

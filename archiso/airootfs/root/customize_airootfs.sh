@@ -13,3 +13,8 @@
 set -euo pipefail
 locale-gen
 fc-cache -f
+# Desktop-Datenbank fuer die Benutzer-Anwendungen im Livesystem bauen
+# (mimeapps.list kommt aus /etc/skel/.config, die cache-Datei fehlt sonst).
+if [ -d /home/liveuser/.local/share/applications ]; then
+	update-desktop-database /home/liveuser/.local/share/applications >/dev/null 2>&1 || true
+fi

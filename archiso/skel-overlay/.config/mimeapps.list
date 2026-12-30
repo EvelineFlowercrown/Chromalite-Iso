@@ -1,0 +1,10 @@
+[Default Applications]
+text/markdown=md-chroma-md.desktop
+text/x-markdown=md-chroma-md.desktop
+text/csv=table-chroma-md.desktop
+text/tab-separated-values=table-chroma-md.desktop
+application/x-dif=table-chroma-md.desktop
+application/json=markup-chroma-md.desktop
+application/jsonc=markup-chroma-md.desktop
+application/xml=markup-chroma-md.desktop
+text/xml=markup-chroma-md.desktop
