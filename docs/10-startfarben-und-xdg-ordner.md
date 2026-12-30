@@ -50,6 +50,9 @@ Skel. Das Overlay kopiert jetzt:
   neu schreibt),
 - `.config/user-dirs.dirs` als englische Vorlage aus
   `templates/user-dirs.dirs.en` (das Live-System laeuft mit `en_US.UTF-8`).
+  Im installierten Zielsystem waehlt `setup-xdg-dirs.sh` im Calamares-Post
+  anhand von `/etc/locale.conf` die deutsche oder englische Vorlage und legt
+  die entsprechenden Ordner samt Wallpaper-Symlink an (siehe `docs/27`).
 
 Weil ohne `xdg-user-dirs.service` auch niemand die Ordner anlegt, bringt das
 Overlay die Verzeichnisse mit einer `.gitkeep`-Datei mit: `Desktop`,

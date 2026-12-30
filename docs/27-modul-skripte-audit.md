@@ -15,7 +15,7 @@ Skript oder Seed darauf, ob ihre Wirkung in der ISO abgebildet ist.
 | `applications` | `update-desktop-database`, `xdg-mime default` fuer Markdown/CSV/TSV/DIF/JSON/XML | `skel-overlay/.config/mimeapps.list` + `update-desktop-database` in `shellprocess-post.conf`; `desktop-file-utils` in `packages.base` (`f6f54f8`) |
 | `pinta` | setzt Pinta fuer PNG/JPEG/BMP/GIF/TIFF/WebP/TGA/ICO/ORA als Standard | dieselben Eintraege in `skel-overlay/.config/mimeapps.list` ergaenzt (`pinta`-Paket ist in der ISO) |
 | `vault` | legt `vault/{encrypted,plain}`, `~/Vault.desktop` und `~/.local/share/applications/vault.desktop` an | `apply-personalization.sh` legt Verzeichnisse (encrypted 0700) und beide Launcher mit `Exec=$HOME/.local/bin/chromalite-vault` an; `update-desktop-database` laeuft danach |
-| `xdg-dirs` | schreibt je nach Locale `user-dirs.dirs.de` oder `.en`, legt alle XDG-Ordner an | **teilweise:** Ordner und `user-dirs.dirs` liegen im Skel-Overlay (englisch); die Locale-Umschaltung auf deutsche Ordnernamen ist noch nicht in den Installer integriert (offen) |
+| `xdg-dirs` | schreibt je nach Locale `user-dirs.dirs.de` oder `.en`, legt alle XDG-Ordner an | `setup-xdg-dirs.sh` im Ziel-Post waehlt `de`/`en` aus `/etc/locale.conf` (oder `CHROMALITE_XDG_LANG`), installiert die passende Vorlage aus `/usr/share/chromalite/xdg-dirs/` (von `sync-dotfiles.py` aus `chromalite-public` kopiert), legt alle Ordner an und zeigt die Wallpaper-Symlinks auf `Bilder/Wallpapers` bzw. `Pictures/Wallpapers`; englische Platzhalter werden bei `de` entfernt |
 
 ## Weitere Module (geprueft, kein Handlungsbedarf)
 
@@ -36,10 +36,11 @@ Skript oder Seed darauf, ob ihre Wirkung in der ISO abgebildet ist.
 | `system` | GSettings, Bibata, SilentSDDM | dconf-Datenbank via Paket `chromalite-settings`, `bibata-cursor-theme` + Themes/Setup-Skript in `archiso`, SilentSDDM in `archiso/airootfs/usr/share/sddm/themes/silent` |
 | `waypaper` | erstellt `Pictures/Wallpapers` + Symlink `~/.local/share/chromalite/wallpapers` | `skel-overlay` enthaelt Symlink, `Pictures/Wallpapers/basic.png` und Waypaper-Config |
 
-## Offener Punkt
+## Stand
 
-`xdg-dirs` ist das einzige Modul, das noch nicht vollstaendig abgebildet ist:
-Die ISO liefert feste englische XDG-Ordnernamen (`Documents`, `Pictures`, ...),
-auch wenn im Installer Deutsch gewaehlt wurde. Die Module-Vorlagen
-`user-dirs.dirs.de`/`.en` und die Script-Logik muessten in den Ziel-Post
-uebernommen werden (inkl. Anpassung des Wallpaper-Symlinks auf `Bilder`).
+Alle Module mit Skript oder Seed sind jetzt in der ISO abgebildet. Die
+XDG-Ordner werden im Ziel-Post passend zur Installer-Sprache lokalisiert
+(`setup-xdg-dirs.sh`); bei `de` entstehen `Dokumente`, `Musik`, `Bilder`,
+`Projekte`, `Vorlagen`, `Öffentlich` und der Wallpaper-Symlink zeigt auf
+`Bilder/Wallpapers`, bei `en` bleibt es bei `Documents`, `Music`, `Pictures`
+usw. Mit `xdg-mime`/Temp-Home fuer beide Sprachen getestet.

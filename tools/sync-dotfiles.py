@@ -66,6 +66,16 @@ def main() -> None:
             count += 1
         print(f"  {path.parent.name}: {len(data.get('stow') or [])} Pfade")
 
+    # XDG-Ordner-Vorlagen fuer den Installer (setup-xdg-dirs.sh waehlt de/en).
+    xdg_templates = args.source / "modules/xdg-dirs/templates"
+    xdg_dest = args.profile / "airootfs/usr/share/chromalite/xdg-dirs"
+    if xdg_templates.is_dir():
+        xdg_dest.mkdir(parents=True, exist_ok=True)
+        for name in ("user-dirs.dirs.de", "user-dirs.dirs.en"):
+            src = xdg_templates / name
+            if src.is_file():
+                shutil.copy2(src, xdg_dest / name)
+
     # Overlay zuletzt: Live-spezifische Dateien (z.B. .zprofile) gewinnen.
     overlay = args.profile / "skel-overlay"
     if overlay.is_dir():

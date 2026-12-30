@@ -67,6 +67,10 @@ fi
 	echo "Plymouth-Theme fehlt im Profil — tools/build-iso.sh ohne --no-sync laufen lassen." >&2
 	exit 1
 }
+[ -f "$REPO/archiso/airootfs/usr/share/chromalite/xdg-dirs/user-dirs.dirs.de" ] || {
+	echo "XDG-Ordner-Vorlagen fehlen im Profil — tools/build-iso.sh ohne --no-sync laufen lassen." >&2
+	exit 1
+}
 
 # mkarchiso baut in einem temporaeren Root mit eigenem pacman.conf. Das lokale
 # Repo [chromalite] haengt nur dort dran, nicht im Live-System.
