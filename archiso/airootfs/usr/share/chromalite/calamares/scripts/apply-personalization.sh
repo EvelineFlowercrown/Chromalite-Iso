@@ -79,6 +79,41 @@ PY
 
 chown -R "$user:$user" "$home/.config/chromalite" "$home/.config/chromashell"
 
+# Vault-Verzeichnisse und -Launcher aus dem Dotfiles-Modul `vault` anlegen.
+# Der Offline-Installer kopiert nur /etc/skel und fuehrt keine Modul-Skripte
+# aus; ohne diese Schritte fehlen ~/Vault.desktop und der Menue-Eintrag.
+vault_dir="$home/.local/share/chromalite/vault"
+install -d -m 0700 -o "$user" -g "$user" "$vault_dir/encrypted"
+install -d -m 0755 -o "$user" -g "$user" "$vault_dir/plain"
+install -d -m 0755 -o "$user" -g "$user" "$home/.local/share/applications"
+vault_helper="$home/.local/bin/chromalite-vault"
+write_vault_desktop() {
+	local target="$1"
+	cat > "$target" <<EOF
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Vault
+Comment=Unlock the encrypted gocryptfs vault
+Comment[de]=Verschluesselten gocryptfs-Vault entsperren
+Exec="$vault_helper" open
+Icon=folder-locked
+Terminal=false
+Categories=System;Security;
+StartupNotify=false
+Actions=lock;
+
+[Desktop Action lock]
+Name=Lock vault
+Name[de]=Vault sperren
+Exec="$vault_helper" close
+EOF
+	chmod 755 "$target"
+	chown "$user:$user" "$target"
+}
+write_vault_desktop "$home/Vault.desktop"
+write_vault_desktop "$home/.local/share/applications/vault.desktop"
+
 if [ "$design" = "custom" ]; then
 	install -d -o "$user" -g "$user" "$home/.config/chromalite"
 	touch "$home/.config/chromalite/custom-firstrun"
